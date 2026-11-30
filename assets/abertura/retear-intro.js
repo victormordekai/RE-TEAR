@@ -171,7 +171,7 @@
   el('stop', { offset: NOME.corte, 'stop-color': tema.nomeFinal[0] }, gFinal);
   el('stop', { offset: NOME.corte, 'stop-color': tema.nomeFinal[1] }, gFinal);
 
-  var camera = el('g', {}, svg);
+  var camera = el('g', { visibility: 'hidden' }, svg);
   var gLogo = el('g', {}, camera);
 
   /* barras: contorno + cor, desenhadas de cima para baixo */
@@ -190,7 +190,8 @@
   var fios = {};
   Object.keys(FIOS).forEach(function (k) {
     var larg = W_FIO;
-    var a = { d: FIOS[k], fill: 'none', 'stroke-linecap': 'butt', 'stroke-linejoin': 'round' };
+    var a = { d: FIOS[k], fill: 'none', 'stroke-linecap': 'butt', 'stroke-linejoin': 'round',
+      'stroke-dasharray': '0 100000' };
     var c = el('path', Object.assign({ stroke: tema.contorno, 'stroke-width': larg + CONT * 2 }, a), gFios);
     var p = el('path', Object.assign({ stroke: '#fff', 'stroke-width': larg }, a), gFios);
     fios[k] = { c: c, p: p, L: 1 };
@@ -339,6 +340,7 @@
     var sobe = (vh + amp) * pk;
     camera.setAttribute('transform', 'translate(' + (vw / 2 - cx * s).toFixed(2) + ' ' +
       (vh / 2 - cy * s - sobe).toFixed(2) + ') scale(' + s.toFixed(4) + ')');
+    camera.setAttribute('visibility', 'visible');
   }
 
   /* ---------- ciclo ---------- */
@@ -392,8 +394,11 @@
     quadro = requestAnimationFrame(passo);
   }
   window.addEventListener('resize', function () { if (rodando) medir(); });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', comecar);
-  else comecar();
+  // começa assim que a camada existe; quando o hero carregar, o tamanho final é remedido
+  comecar();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { if (rodando) medir(); });
+  }
 
   window.RetearAbertura = { pular: function () { terminar('pulada'); } };
 })();
