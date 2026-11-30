@@ -28,7 +28,9 @@ Situação: **NO AR** desde 30/11/2026. Toca para todos os visitantes a cada car
 ## Fidelidade ao logo
 - **Geometria:** medida de `assets/logo/logo-corpo.png` (1500 × 1500).
 - **Sobreposição** com o PNG oficial, em escala 1: IoU de 0,89, contorno externo com diferença de 1 a 3 px, franjas de até cerca de 6 px nas bordas (menos de 1 px no tamanho do hero).
-- **Nome:** recortado do `logo.png` oficial e usado como máscara (`retear-nome.png`), então as letras são as da marca.
+- **Nome:** vetorizado a partir do `logo.png` oficial (IoU de 0,975 com o original), o mesmo de `assets/logo/RETEAR_logo.svg`.
+- **Sem contorno preto** (Diretoria, 30/11): a borda das formas tem a cor da própria forma, o que preserva a espessura do logo oficial.
+- **Logo vetorial:** `assets/logo/RETEAR_logo.svg` e `RETEAR_simbolo.svg`, com PNGs de 2000 px. São usados no hero e no menu da home.
 
 ## Segurança e acessibilidade
 - **Pular:** sem botão visível (`botaoPular: false`); toque ou clique em qualquer ponto, ou a tecla Esc, encerram.
