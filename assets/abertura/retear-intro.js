@@ -9,7 +9,7 @@
  * Geometria medida do logo oficial (assets/logo/logo-corpo.png, 1500 × 1500):
  * as coordenadas abaixo estão nesse espaço.
  *
- * Teste sem mexer na home:  /?abertura          (tema padrão: verde)
+ * Teste sem mexer na home:  /?abertura          (tema padrão: claro)
  *                           /?abertura=claro | verde | preto
  *                           /?abertura&movimento=reduzido
  * Para ligar para todos:    CONFIG.ativa = true
@@ -20,7 +20,7 @@
   var CONFIG = {
     ativa: false,              // false: só roda com ?abertura na URL
     umaVezPorSessao: true,     // vale quando ativa = true; o teste por URL sempre toca
-    tema: 'verde',             // verde | claro | preto
+    tema: 'claro',             // claro | verde | preto (escolha da Diretoria em 30/11: claro)
     duracaoMs: 3800,           // de 2.800 a 5.500; toda a linha do tempo é reescalada
     escalaFinal: 1.1,          // tamanho final = largura do logo do hero × escalaFinal
     pularComToque: true,

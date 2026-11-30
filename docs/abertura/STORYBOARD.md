@@ -5,8 +5,8 @@ Situação: **TESTE**, publicada sem afetar a home.
 ## Como ver
 | Endereço | Tema |
 |---|---|
-| `retear.com.br/?abertura` | verde, o padrão |
-| `?abertura=claro` | branco com a esfera em degradê |
+| `retear.com.br/?abertura` | claro (branco com a esfera em degradê), o padrão escolhido em 30/11 |
+| `?abertura=verde` | verde |
 | `?abertura=preto` | preto |
 
 - **Movimento reduzido:** acrescente `&movimento=reduzido` ao endereço.
