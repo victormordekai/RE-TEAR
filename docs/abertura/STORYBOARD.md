@@ -14,7 +14,7 @@ Situação: **NO AR** desde 30/11/2026. Toca para todos os visitantes a cada car
 - **Uma vez por sessão:** `umaVezPorSessao: true`.
 - **Desligar:** `ativa: false`; aí ela só toca com `?abertura` no endereço.
 
-## Sequência (base de 3.800 ms; `CONFIG.duracaoMs` reescala tudo, de 2.800 a 5.500)
+## Sequência (base de 3.800 ms; no ar com `duracaoMs: 2500`, então cada tempo abaixo × 0,66)
 | Etapa | ms | O que acontece |
 |---|---|---|
 | 01 · Urdume | 80–1.050 | Os quatro fios azuis descem do alto da tela em close, cada um no seu tempo, sorteado a cada visita. |
@@ -31,7 +31,7 @@ Situação: **NO AR** desde 30/11/2026. Toca para todos os visitantes a cada car
 - **Nome:** recortado do `logo.png` oficial e usado como máscara (`retear-nome.png`), então as letras são as da marca.
 
 ## Segurança e acessibilidade
-- **Pular:** botão "Pular", toque ou clique em qualquer ponto, ou a tecla Esc.
+- **Pular:** sem botão visível (`botaoPular: false`); toque ou clique em qualquer ponto, ou a tecla Esc, encerram.
 - **Movimento reduzido:** o logo pronto, parado por 0,7 s.
 - **Travas:**
   - a camada some sozinha por CSS em 8 s;

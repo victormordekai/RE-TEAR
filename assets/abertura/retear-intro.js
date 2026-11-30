@@ -21,8 +21,9 @@
     ativa: true,               // true: toca para todos; false: só com ?abertura na URL
     umaVezPorSessao: false,    // false: toca a cada carregamento do index (decisão da Diretoria em 30/11)
     tema: 'claro',             // claro | verde | preto (escolha da Diretoria em 30/11: claro)
-    duracaoMs: 3800,           // de 2.800 a 5.500; toda a linha do tempo é reescalada
+    duracaoMs: 2500,           // de 2.000 a 5.500; toda a linha do tempo é reescalada (Diretoria em 30/11: mais rápido)
     escalaFinal: 1.1,          // tamanho final = largura do logo do hero × escalaFinal
+    botaoPular: false,         // sem botão visível; Esc e toque na tela continuam encerrando
     pularComToque: true,
     limiteMs: 8000             // trava de segurança
   };
@@ -60,7 +61,7 @@
   var tema = TEMAS[url.get('abertura')] || TEMAS[CONFIG.tema];
   var reduzido = url.get('movimento') === 'reduzido' ||
     (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var DUR = Math.min(5500, Math.max(2800, CONFIG.duracaoMs));
+  var DUR = Math.min(5500, Math.max(2000, CONFIG.duracaoMs));
   var K = DUR / 3800;
 
   /* linha do tempo na base de 3.800 ms */
@@ -215,7 +216,7 @@
   pular.className = 'retear-intro__pular';
   pular.textContent = 'Pular';
   pular.setAttribute('aria-label', 'Pular abertura');
-  raiz.appendChild(pular);
+  if (CONFIG.botaoPular) raiz.appendChild(pular);
 
   document.documentElement.appendChild(raiz);
   // o HUD de campanhas espera a abertura terminar (ver retear-intro.css)
