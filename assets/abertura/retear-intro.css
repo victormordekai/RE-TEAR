@@ -20,7 +20,7 @@
 .retear-intro__cortina{
   position:absolute;
   inset:0;
-  background:var(--ri-fundo,#1f6154);
+  background:var(--ri-fundo,#276d64);
   will-change:clip-path;
 }
 

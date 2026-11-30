@@ -30,22 +30,22 @@
 
   var TEMAS = {
     verde: {
-      fundo: '#1f6154', grade: 'rgba(255,255,255,.05)', orbe: 0.35, pular: 'rgba(255,255,255,.8)',
-      barra: '#2d3468',
+      fundo: '#276d64', grade: 'rgba(255,255,255,.05)', orbe: 0.35, pular: 'rgba(255,255,255,.8)',
+      barra: '#1f387b',
       tramaA: ['#ffffff', '#f2f6f4'], tramaB: ['#a9b8b6', '#93a7a5'],
       nomeVarredura: ['#8f99e0', '#d5dfdd', '#7fd6b8'], nomeFinal: ['#ffffff', '#ffffff']
     },
     claro: {
       fundo: '#f6f6f4', grade: 'rgba(0,0,0,.045)', orbe: 1, pular: 'rgba(0,0,0,.6)',
-      barra: '#2d3468',
-      tramaA: ['#83b4bb', '#1f6154'], tramaB: ['#9aa9a9', '#687d7d'],
-      nomeVarredura: ['#2d3468', '#687d7d', '#1f6154'], nomeFinal: ['#2d3468', '#1f6154']
+      barra: '#1f387b',
+      tramaA: ['#83b4bb', '#276d64'], tramaB: ['#9aa9a9', '#657d88'],
+      nomeVarredura: ['#1f387b', '#657d88', '#276d64'], nomeFinal: ['#1f387b', '#276d64']
     },
     preto: {
       fundo: '#060606', grade: 'rgba(255,255,255,.04)', orbe: 0.55, pular: 'rgba(255,255,255,.8)',
-      barra: '#2d3468',
-      tramaA: ['#ffffff', '#1f6154'], tramaB: ['#a9b8b6', '#687d7d'],
-      nomeVarredura: ['#8f99e0', '#d5dfdd', '#7fd6b8'], nomeFinal: ['#2d3468', '#1f6154']
+      barra: '#1f387b',
+      tramaA: ['#ffffff', '#276d64'], tramaB: ['#a9b8b6', '#657d88'],
+      nomeVarredura: ['#8f99e0', '#d5dfdd', '#7fd6b8'], nomeFinal: ['#1f387b', '#276d64']
     }
   };
 

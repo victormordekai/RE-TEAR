@@ -70,11 +70,11 @@
 }
 
 .logo-text .re{
-  color:rgb(45,52,104);
+  color:rgb(31,56,123); /* azul oficial do logo, #1F387B (Manual da Marca) */
 }
 
 .logo-text .tear{
-  color:rgb(31,97,84);
+  color:rgb(39,109,100); /* verde oficial do logo, #276D64 (Manual da Marca) */
 }
 
 .nav-menu{
