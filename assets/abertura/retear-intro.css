@@ -1,0 +1,83 @@
+/* RETEAR · abertura "Tecelagem" V001 (teste)
+   Camada fixa que cobre a página, tece o logo e sobe em cortina curva. */
+
+.retear-intro{
+  position:fixed;
+  inset:0;
+  z-index:2147483000;
+  overflow:hidden;
+  pointer-events:auto;
+  touch-action:none;
+  background:transparent;
+  /* trava de segurança: se o JavaScript não terminar, a camada some sozinha */
+  animation:retearIntroFalha 0s linear 8s forwards;
+}
+
+@keyframes retearIntroFalha{
+  to{ visibility:hidden; pointer-events:none; }
+}
+
+.retear-intro__cortina{
+  position:absolute;
+  inset:0;
+  background:var(--ri-fundo,#1f6154);
+  will-change:clip-path;
+}
+
+.retear-intro__orbe{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:min(900px,140vmax);
+  height:min(900px,140vmax);
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle,
+    rgba(46,188,82,.32) 0%,
+    rgba(131,180,187,.18) 35%,
+    transparent 72%);
+  filter:blur(40px);
+  opacity:0;
+}
+
+.retear-intro__grade{
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(var(--ri-grade,rgba(255,255,255,.05)) 1px,transparent 1px),
+    linear-gradient(90deg,var(--ri-grade,rgba(255,255,255,.05)) 1px,transparent 1px);
+  background-size:60px 60px;
+  opacity:0;
+}
+
+.retear-intro__palco{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:visible;
+}
+
+.retear-intro__pular{
+  position:absolute;
+  right:clamp(14px,3vw,32px);
+  bottom:clamp(14px,3vw,28px);
+  z-index:2;
+  padding:.55rem 1.1rem;
+  border:1px solid var(--ri-pular,rgba(255,255,255,.45));
+  border-radius:999px;
+  background:transparent;
+  color:var(--ri-pular,rgba(255,255,255,.85));
+  font:500 .72rem/1 Inter,system-ui,sans-serif;
+  letter-spacing:.22rem;
+  text-transform:uppercase;
+  cursor:pointer;
+  opacity:.8;
+}
+.retear-intro__pular:hover,
+.retear-intro__pular:focus-visible{ opacity:1; outline:none; }
+
+.retear-intro--saindo{
+  transition:opacity .25s ease;
+  opacity:0;
+}
