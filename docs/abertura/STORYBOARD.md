@@ -1,6 +1,6 @@
 # Abertura RETEAR "Tecelagem" · V001 (teste)
 
-Situação: **TESTE**, publicada sem afetar a home.
+Situação: **NO AR** desde 30/11/2026. Toca para todos os visitantes a cada carregamento do index.
 
 ## Como ver
 | Endereço | Tema |
@@ -10,7 +10,9 @@ Situação: **TESTE**, publicada sem afetar a home.
 | `?abertura=preto` | preto |
 
 - **Movimento reduzido:** acrescente `&movimento=reduzido` ao endereço.
-- **Ligar para todos:** em `assets/abertura/retear-intro.js`, `CONFIG.ativa = true`. Aí a abertura toca uma vez por sessão.
+- **Configuração atual:** `ativa: true` e `umaVezPorSessao: false`, ou seja, toca a cada carregamento.
+- **Uma vez por sessão:** `umaVezPorSessao: true`.
+- **Desligar:** `ativa: false`; aí ela só toca com `?abertura` no endereço.
 
 ## Sequência (base de 3.800 ms; `CONFIG.duracaoMs` reescala tudo, de 2.800 a 5.500)
 | Etapa | ms | O que acontece |

@@ -18,8 +18,8 @@
   'use strict';
 
   var CONFIG = {
-    ativa: false,              // false: só roda com ?abertura na URL
-    umaVezPorSessao: true,     // vale quando ativa = true; o teste por URL sempre toca
+    ativa: true,               // true: toca para todos; false: só com ?abertura na URL
+    umaVezPorSessao: false,    // false: toca a cada carregamento do index (decisão da Diretoria em 30/11)
     tema: 'claro',             // claro | verde | preto (escolha da Diretoria em 30/11: claro)
     duracaoMs: 3800,           // de 2.800 a 5.500; toda a linha do tempo é reescalada
     escalaFinal: 1.1,          // tamanho final = largura do logo do hero × escalaFinal
