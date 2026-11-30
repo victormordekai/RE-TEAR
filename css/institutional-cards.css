@@ -1,0 +1,160 @@
+/* ============================================================
+   institutional-cards.css — Biblioteca institucional RETEAR
+   Seção "Governança e contratos" (arquitetura-operacional.html).
+   .card-institucional: descrição à esquerda, capa do documento
+   como ícone à direita; brilho verde (--accent-green), elevação
+   e leve ampliação no hover/foco/toque, como os cards das Frentes.
+   ============================================================ */
+
+.institutional-library {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.card-institucional {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(96px, 26%, 140px);
+  align-items: start;
+  gap: 1.5rem;
+  padding: 2rem;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, .36);
+  border: 1px solid rgba(255, 255, 255, .42);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  overflow: hidden;
+  transition: var(--transition);
+}
+
+.card-institucional::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at top right, rgba(46, 188, 82, .16), transparent 45%);
+  opacity: 0;
+  pointer-events: none;
+  transition: var(--transition);
+}
+
+.card-institucional:hover,
+.card-institucional:focus-within {
+  border-color: rgba(46, 188, 82, .4);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .08);
+}
+
+.card-institucional:hover::before,
+.card-institucional:focus-within::before { opacity: 1; }
+
+.card-institucional__body { position: relative; display: flex; flex-direction: column; min-width: 0; }
+
+.card-institucional__body small {
+  margin-bottom: .9rem;
+  text-transform: uppercase;
+  letter-spacing: .18rem;
+  font-size: .68rem;
+  color: rgba(0, 0, 0, .5);
+}
+
+.card-institucional__body h3 {
+  margin-bottom: .9rem;
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -.03em;
+  color: var(--text);
+}
+
+.card-institucional__body p {
+  margin-bottom: 1.1rem;
+  font-size: .92rem;
+  line-height: 1.65;
+  color: var(--text-soft);
+}
+
+.card-institucional__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: 0 0 1.3rem;
+  padding: 0;
+  list-style: none;
+}
+
+.card-institucional__meta li {
+  padding: .3rem .7rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .5);
+  font-size: .64rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, .6);
+}
+
+/* Variante clara do .retear-action-link (o original é pensado para fundo escuro) */
+.card-institucional__link {
+  align-self: flex-start;
+  margin-top: auto;
+  white-space: nowrap;
+  background: var(--bg-dark);
+  border-color: var(--bg-dark);
+  color: var(--white);
+}
+
+/* Capa como ícone */
+.card-institucional__cover {
+  position: relative;
+  display: block;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .14);
+  transform: translateY(0) scale(1);
+  transition: var(--transition);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card-institucional__cover img { display: block; width: 100%; height: auto; }
+
+.card-institucional__cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 70% 20%, rgba(46, 188, 82, .28), transparent 60%);
+  opacity: 0;
+  transition: var(--transition);
+}
+
+.card-institucional__cover:hover,
+.card-institucional__cover:focus-visible,
+.card-institucional__cover:active {
+  transform: translateY(-8px) scale(1.06);
+  box-shadow:
+    0 0 0 1px rgba(46, 188, 82, .55),
+    0 0 34px rgba(46, 188, 82, .45),
+    0 24px 50px rgba(0, 0, 0, .18);
+  outline: none;
+}
+
+.card-institucional__cover:hover::after,
+.card-institucional__cover:focus-visible::after,
+.card-institucional__cover:active::after { opacity: 1; }
+
+/* Telas médias: biblioteca em uma coluna, card mantém descrição + capa lado a lado */
+@media (max-width: 900px) {
+  .institutional-library { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .card-institucional { padding: 1.4rem; gap: 1rem; grid-template-columns: minmax(0, 1fr) 88px; border-radius: 22px; }
+  .card-institucional__body p { font-size: .88rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-institucional,
+  .card-institucional__cover { transition: none; }
+  .card-institucional__cover:hover,
+  .card-institucional__cover:focus-visible,
+  .card-institucional__cover:active { transform: none; }
+}
