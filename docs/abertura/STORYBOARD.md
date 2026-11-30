@@ -36,6 +36,7 @@ Situação: **TESTE**, publicada sem afetar a home.
   - um temporizador encerra em 8 s;
   - qualquer erro libera a página.
 - **Página:** continua carregando por baixo. Ao terminar, emite o evento `retear:abertura:fim` com o motivo.
+- **HUD de campanhas:** fica oculto durante a abertura e faz a própria entrada quando ela termina, inclusive ao pular.
 
 ## Testes feitos
 - Chromium headless, com relógio controlado, em 1440 × 900 e 390 × 844, nos três temas.

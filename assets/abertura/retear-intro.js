@@ -218,6 +218,8 @@
   raiz.appendChild(pular);
 
   document.documentElement.appendChild(raiz);
+  // o HUD de campanhas espera a abertura terminar (ver retear-intro.css)
+  document.documentElement.classList.add('retear-abertura-ativa');
 
   /* ---------- medidas que dependem do layout ---------- */
   var vw, vh, S0, S1, C0, C1, A, B;
@@ -347,6 +349,7 @@
     try { if (CONFIG.ativa) sessionStorage.setItem('retear:abertura', '1'); } catch (e) {}
     var fim = function () {
       if (raiz.parentNode) raiz.parentNode.removeChild(raiz);
+      document.documentElement.classList.remove('retear-abertura-ativa');
       document.removeEventListener('keydown', teclas, true);
       document.dispatchEvent(new CustomEvent('retear:abertura:fim', { detail: { motivo: motivo } }));
     };

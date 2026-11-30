@@ -81,3 +81,13 @@
   transition:opacity .25s ease;
   opacity:0;
 }
+
+/* HUD de campanhas: fica oculto durante a abertura e entra quando ela termina.
+   Ao sair a classe, a animação de entrada do HUD (hudOrbitalEnter) recomeça do início. */
+.retear-abertura-ativa .hud-premium,
+.retear-abertura-ativa #floating-campaign-root{
+  visibility:hidden !important;
+  opacity:0 !important;
+  animation:none !important;
+  pointer-events:none !important;
+}
