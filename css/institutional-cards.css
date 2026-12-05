@@ -152,6 +152,52 @@
 .card-institucional__cover:focus-visible::after,
 .card-institucional__cover:active::after { opacity: 1; }
 
+/* Trilhas: banner de pré-venda (encaminha ao WhatsApp) */
+.trail-banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(96px, 16%, 150px);
+  align-items: center;
+  gap: 2rem;
+  margin-top: 1.5rem;
+  padding: 2.2rem 2.4rem;
+  border-radius: 28px;
+  background: var(--bg-dark);
+  overflow: hidden;
+}
+.trail-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 85% 20%, rgba(46, 188, 82, .22), transparent 55%);
+  pointer-events: none;
+}
+.trail-banner__body { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.trail-banner__body small {
+  margin-bottom: .9rem;
+  text-transform: uppercase;
+  letter-spacing: .18rem;
+  font-size: .68rem;
+  color: var(--accent-blue);
+}
+.trail-banner__body h3 {
+  margin-bottom: .9rem;
+  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -.03em;
+  color: var(--white);
+}
+.trail-banner__body p { margin-bottom: 1.4rem; max-width: 60ch; font-size: .92rem; line-height: 1.65; color: rgba(255, 255, 255, .72); }
+.trail-banner__link { align-self: flex-start; background: var(--accent-green); border-color: var(--accent-green); color: var(--bg-dark); font-weight: 600; }
+.trail-banner__cover { position: relative; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, .4); }
+
+@media (max-width: 600px) {
+  .trail-banner { grid-template-columns: minmax(0, 1fr); padding: 1.6rem; border-radius: 22px; }
+  .trail-banner__cover { display: none; }
+  .trail-banner__link { white-space: normal; }
+}
+
 /* Telas médias: biblioteca em uma coluna, card mantém descrição + capa lado a lado */
 @media (max-width: 900px) {
   .institutional-library { grid-template-columns: 1fr; }
