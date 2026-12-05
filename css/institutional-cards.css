@@ -1,6 +1,7 @@
 /* ============================================================
    institutional-cards.css — Biblioteca institucional RETEAR
-   Seção "Governança e contratos" (arquitetura-operacional.html).
+   Seções "Governança e contratos" e "Trilhas de conhecimento"
+   (arquitetura-operacional.html).
    .card-institucional: descrição à esquerda, capa do documento
    como ícone à direita; brilho verde (--accent-green), elevação
    e leve ampliação no hover/foco/toque, como os cards das Frentes.
@@ -91,6 +92,16 @@
   text-transform: uppercase;
   color: rgba(0, 0, 0, .6);
 }
+
+/* Trilhas de conhecimento: selo de trilha gratuita */
+.card-institucional__meta li.is-free {
+  background: var(--accent-green);
+  color: var(--bg-dark);
+  font-weight: 600;
+}
+
+/* Card sem capa (ex.: próximas trilhas) */
+.card-institucional.card-institucional--text { grid-template-columns: minmax(0, 1fr); }
 
 /* Variante clara do .retear-action-link (o original é pensado para fundo escuro) */
 .card-institucional__link {
