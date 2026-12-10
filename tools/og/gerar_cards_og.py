@@ -64,80 +64,67 @@ def marca(negativa: bool = False) -> str:
     return (f'<div class="marca"><img src="{simbolo}" alt=""><span style="color:{cor}">RETEAR</span></div>')
 
 
+def logo_direita(negativa: bool = False) -> str:
+    """Logo RETEAR grande à direita, padrão dos cards (exceto OURELA-IA e FEITURA)."""
+    arq = RAIZ / f"assets/marca/RETEAR_logo_{'negativa' if negativa else 'principal'}.svg"
+    return f'<img class="logo" src="{data_uri(arq)}" alt="">'
+
+
 BASE = """*{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1200px;height:630px;overflow:hidden;font-family:Inter,sans-serif}
 body{position:relative}
 .marca{position:absolute;left:64px;top:46px;display:flex;align-items:center;gap:12px;z-index:5}
 .marca img{height:30px}.marca span{font-size:15px;letter-spacing:.32em;font-weight:500}
+.logo{position:absolute;right:84px;top:50%;width:330px;transform:translateY(-50%);z-index:4}
+.fundo-verde{background:radial-gradient(ellipse at 76% 50%,rgba(46,188,82,.30) 0,rgba(39,109,100,.18) 28%,transparent 60%),radial-gradient(circle at 10% 95%,rgba(39,109,100,.16),transparent 42%),linear-gradient(135deg,#f3f6f5 0%,#e3eee9 60%,#d6e8df 100%)}
 .url{position:absolute;left:64px;bottom:42px;font-size:14px;letter-spacing:.24em;text-transform:uppercase;z-index:5}
 """
 
 
 def modelo_ecossistema(p):
-    logo = data_uri(RAIZ / "assets/marca/RETEAR_logo_principal.svg")
     return f"""<style>{BASE}
-body{{background:radial-gradient(circle at 70% 50%,rgba(46,188,82,.20),transparent 38%),
- radial-gradient(circle at 20% 30%,rgba(131,180,187,.18),transparent 40%),#e4e6e6;color:#111}}
+body{{color:#111}}
 .txt{{position:absolute;left:64px;top:150px;width:640px}}
 small{{display:block;font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:#6c7478}}
 h1{{margin-top:22px;font-size:92px;line-height:.98;letter-spacing:-.055em;font-weight:500}}
 p{{margin-top:26px;font-size:21px;line-height:1.55;color:#4a5257;max-width:560px}}
-.logo{{position:absolute;right:70px;top:120px;width:380px}}
 .url{{color:#4a5257}}
-</style>{marca()}<div class="txt"><small>Infraestrutura operacional regenerativa</small>
+</style><div class="fundo-verde" style="position:absolute;inset:0"></div><div class="txt"><small>Infraestrutura operacional regenerativa</small>
 <h1>Sistemas criam continuidade.</h1>
 <p>Inteligência operacional, rastreabilidade e automação progressiva para a indústria têxtil.</p></div>
-<img class="logo" src="{logo}" alt=""><div class="url">retear.com.br</div>"""
+{logo_direita()}<div class="url">retear.com.br</div>"""
 
 
 def modelo_arquitetura(p):
-    capas = "".join(
-        f'<img class="capa c{i}" src="{data_uri(RAIZ / f"imagens/governanca/capa-{n}.webp")}" alt="">'
-        for i, n in enumerate(["memorando", "contrato", "postulado", "manifesto"]))
     return f"""<style>{BASE}
-body{{color:#fff;background:radial-gradient(circle at 80% 30%,rgba(131,180,187,.22),transparent 34%),
- radial-gradient(circle at 12% 90%,rgba(46,188,82,.16),transparent 36%),#060606}}
+body{{color:#1f387b}}
 .txt{{position:absolute;left:64px;top:160px;width:640px;z-index:3}}
-small{{display:block;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#83b4bb}}
+small{{display:block;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#276d64;font-weight:600}}
 h1{{margin-top:24px;font-size:68px;line-height:1;letter-spacing:-.07em;font-weight:500;white-space:nowrap}}
-h1 span{{display:block;color:#83b4bb}}
-p{{margin-top:28px;font-size:20px;line-height:1.6;color:rgba(255,255,255,.66);max-width:520px}}
-.capa{{position:absolute;width:215px;border-radius:6px;box-shadow:0 24px 60px rgba(0,0,0,.6)}}
-.c0{{right:250px;top:170px;transform:rotate(-12deg);opacity:.55}}
-.c1{{right:175px;top:140px;transform:rotate(-6deg);opacity:.75}}
-.c2{{right:100px;top:115px;transform:rotate(0deg);opacity:.9}}
-.c3{{right:26px;top:98px;transform:rotate(6deg)}}
-.url{{color:rgba(255,255,255,.55)}}
-</style>{marca(True)}<div class="txt"><small>RETEAR / Estrutura institucional</small>
+h1 span{{display:block;color:#657d88}}
+p{{margin-top:28px;font-size:20px;line-height:1.6;color:#3a4652;max-width:520px}}
+.url{{color:#657d88}}
+</style><div class="fundo-verde" style="position:absolute;inset:0"></div><div class="txt"><small>RETEAR / Estrutura institucional</small>
 <h1>Uma arquitetura para<span>organizar e evoluir.</span></h1>
 <p>Manifesto, departamentos e governança: pesquisa, desenvolvimento, tecnologia e engenharia aplicada.</p></div>
-{capas}<div class="url">retear.com.br · Governança e contratos</div>"""
+{logo_direita()}<div class="url">retear.com.br · Governança e contratos</div>"""
 
 
 def modelo_nr1(p):
-    foto = data_uri(RAIZ / "imagens/costureira-editorial.jpg")
     return f"""<style>{BASE}
-body{{background:#eceef0;color:#151515}}
-.folha{{position:absolute;inset:22px;background:#fff;border-radius:30px}}
-.txt{{position:absolute;left:64px;top:118px;width:640px;z-index:3}}
+body{{color:#151515}}
+.txt{{position:absolute;left:64px;top:112px;width:640px;z-index:3}}
 .badges{{display:flex;align-items:center;gap:16px}}
 .badge{{padding:9px 18px;border-radius:999px;background:#e6ebf4;color:#1f387b;font-size:13px;font-weight:700;letter-spacing:.12em}}
 .data{{font-size:14px;color:#6b7280}}
 h1{{margin-top:26px;font-family:Montserrat,sans-serif;font-weight:800;font-size:64px;line-height:.94;letter-spacing:-.045em;text-transform:uppercase}}
 p{{margin-top:24px;font-size:21px;line-height:1.5;color:#1f387b;max-width:560px}}
-.foto{{position:absolute;right:52px;top:52px;width:400px;height:526px;border-radius:26px;
- background:url({foto}) center/cover;clip-path:polygon(9% 0,100% 0,100% 100%,0 100%)}}
-.chip{{position:absolute;right:76px;width:330px;padding:14px 18px;border-radius:14px;color:#fff;
- background:rgba(20,22,26,.55);backdrop-filter:blur(8px);font-size:15px}}
-.chip small{{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;margin-bottom:4px}}
-.chip.a{{top:76px}}.chip.b{{bottom:76px}}
-.url{{color:#6b7280;bottom:52px}}
-</style><div class="folha"></div>{marca()}<div class="txt">
+.url{{color:#6b7280}}
+</style><div class="fundo-verde" style="position:absolute;inset:0"></div><div class="txt">
 <div class="badges"><span class="badge">NR-1 NA PRÁTICA</span><span class="data">Adequação obrigatória a partir de 26/05/2026</span></div>
 <h1>Riscos psicossociais não são mais opcionais.</h1>
 <p>Adequação legal virando resultado operacional, proteção jurídica e cultura saudável para a sua confecção.</p></div>
-<div class="foto"></div><div class="chip a"><small>Governança operacional</small>Monitoramento contínuo</div>
-<div class="chip b"><small>Indicadores organizacionais</small>Liderança rastreável</div><div class="url">retear.com.br</div>"""
+{logo_direita()}<div class="url">retear.com.br</div>"""
 
 
 def modelo_feitura(p):
@@ -165,24 +152,16 @@ p{{margin-top:26px;font-size:21px;line-height:1.55;color:#3c3b35;max-width:540px
 
 def modelo_gabardine(p):
     return f"""<style>{BASE}
-body{{background:radial-gradient(circle at 46% 40%,rgba(46,188,82,.16),transparent 34%),
- radial-gradient(circle at 80% 70%,rgba(131,180,187,.22),transparent 40%),#dcdfde;color:#111}}
+body{{color:#111}}
 .txt{{position:absolute;left:64px;top:130px;width:660px;z-index:3}}
 small{{display:block;font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:#6c7478}}
 h1{{margin-top:20px;font-size:84px;line-height:.98;letter-spacing:-.05em;font-weight:500}}
 h2{{margin-top:28px;font-size:25px;line-height:1.35;font-weight:700;max-width:600px}}
-.vidro{{position:absolute;right:56px;top:120px;width:390px;padding:34px 32px;border-radius:24px;
- background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.7);box-shadow:0 30px 70px rgba(30,40,45,.14)}}
-.vidro small{{font-size:11px;letter-spacing:.26em}}
-.vidro h3{{margin-top:16px;font-size:31px;line-height:1.16;font-weight:500;letter-spacing:-.02em}}
-.chips{{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap}}
-.chips span{{padding:9px 14px;border-radius:999px;background:#fff;font-size:12px;letter-spacing:.14em;font-weight:600}}
 .url{{color:#4a5257}}
-</style>{marca()}<div class="txt"><small>Frente estrutural</small>
+</style><div class="fundo-verde" style="position:absolute;inset:0"></div><div class="txt"><small>Frente estrutural</small>
 <h1>GABARDINE ·<br>Creative-tech</h1>
 <h2>R&amp;D aplicada à materialização estratégica de marcas, operações e experiências digitais.</h2></div>
-<div class="vidro"><small>Infraestrutura front-end</small><h3>Marca, interface e experiência como infraestrutura estratégica.</h3>
-<div class="chips"><span>CREATIVE-TECH</span><span>UX/UI SYSTEMS</span></div></div><div class="url">retear.com.br</div>"""
+{logo_direita()}<div class="url">retear.com.br</div>"""
 
 
 MODELOS = {"ecossistema": modelo_ecossistema, "arquitetura": modelo_arquitetura, "nr1": modelo_nr1,
