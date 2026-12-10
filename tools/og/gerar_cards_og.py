@@ -15,26 +15,20 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]
 SITE = "https://retear.com.br"
 
-# arquivo, url canônica, card (assets/og), texto alternativo e, quando gerado aqui, o conteúdo do card.
+# arquivo, url canônica, card (assets/og), texto alternativo e o modelo visual do card.
+# Cada modelo reproduz o hero da própria página (cores, fonte, imagem). OURELA-IA já tem card próprio.
 PAGINAS = [
-    {"html": "index.html", "url": "/", "card": "retear-og-1200x630.jpg",
-     "eyebrow": "Infraestrutura operacional", "a": "Gestão que", "b": "se regenera.",
-     "lead": "Processos, rastreabilidade e automação progressiva para a indústria têxtil."},
+    {"html": "index.html", "url": "/", "card": "retear-og-1200x630.jpg", "modelo": "ecossistema",
+     "alt": "RETEAR · Sistemas criam continuidade. Infraestrutura operacional regenerativa."},
     {"html": "arquitetura-operacional.html", "url": "/arquitetura-operacional.html",
-     "card": "arquitetura-operacional-og-1200x630.jpg",
-     "eyebrow": "Manifesto · departamentos · governança", "a": "Arquitetura", "b": "operacional.",
-     "lead": "Pesquisa, desenvolvimento, tecnologia e engenharia aplicada, com governança e contratos."},
-    {"html": "campaigns/nr1.html", "url": "/campaigns/nr1.html", "card": "nr1-og-1200x630.jpg",
-     "eyebrow": "Governança organizacional", "a": "NR-1", "b": "na prática.",
-     "lead": "Riscos psicossociais, capacitação de lideranças e rastreabilidade decisória."},
+     "card": "arquitetura-operacional-og-1200x630.jpg", "modelo": "arquitetura",
+     "alt": "RETEAR · Uma arquitetura para organizar e evoluir. Manifesto, departamentos e governança."},
+    {"html": "campaigns/nr1.html", "url": "/campaigns/nr1.html", "card": "nr1-og-1200x630.jpg", "modelo": "nr1",
+     "alt": "NR-1 na prática · Riscos psicossociais não são mais opcionais."},
     {"html": "campaigns/feitura.html", "url": "/campaigns/feitura.html", "card": "feitura-og-1200x630.jpg",
-     "eyebrow": "Lista de interesse aberta", "a": "FEITURA", "b": "em lançamento.",
-     "lead": "Custo, tempo e capacidade produtiva na mesma conversa.",
-     "foto": "assets/img/feitura-banner-atelie-site.jpg"},
+     "modelo": "feitura", "alt": "FEITURA em lançamento · Todo produto tem um trabalho por trás."},
     {"html": "frentes/gabardine.html", "url": "/frentes/gabardine.html", "card": "gabardine-og-1200x630.jpg",
-     "eyebrow": "Frente estrutural", "a": "GABARDINE", "b": "creative-tech R&D.",
-     "lead": "Branding, UX/UI e engenharia visual-tecnológica para marcas e experiências digitais."},
-    # OURELA-IA já tem card próprio (assets/og/ourela-frente-og-1200x630.jpg).
+     "modelo": "gabardine", "alt": "GABARDINE · Creative-tech R&D aplicada a marcas, operações e experiências digitais."},
     {"html": "frentes/ourela.html", "url": "/frentes/ourela.html", "card": "ourela-frente-og-1200x630.jpg",
      "alt": "OURELA-IA · Sua gestão não para quando você para."},
     {"html": "frentes/ourela_escrito_manual.html", "url": "/frentes/ourela_escrito_manual.html",
@@ -43,37 +37,160 @@ PAGINAS = [
      "card": "ourela-frente-og-1200x630.jpg", "alt": "OURELA-IA · Sua gestão não para quando você para."},
 ]
 
-NAVY, TEAL, STEEL, TEXT = "#1f387b", "#276d64", "#657d88", "#1c2430"
+# Fontes das páginas (Inter instalada; as demais vêm em tools/og/fontes, licença OFL).
+FONTES = RAIZ / "tools/og/fontes"
 
 
 def data_uri(caminho: Path) -> str:
-    tipo = {"svg": "image/svg+xml", "png": "image/png", "jpg": "image/jpeg"}[caminho.suffix[1:]]
+    tipo = {"svg": "image/svg+xml", "png": "image/png", "jpg": "image/jpeg", "webp": "image/webp",
+            "ttf": "font/ttf"}[caminho.suffix[1:]]
     return f"data:{tipo};base64,{base64.b64encode(caminho.read_bytes()).decode()}"
 
 
-def html_card(p: dict) -> str:
+def font_face() -> str:
+    regras = []
+    for familia, arquivo, estilo, peso in [("Libre Baskerville", "LibreBaskerville-Regular.ttf", "normal", 400),
+                                           ("DM Mono", "DMMono-Regular.ttf", "normal", 400)]:
+        caminho = FONTES / arquivo
+        if caminho.exists():
+            regras.append(f"@font-face{{font-family:'{familia}';src:url({data_uri(caminho)});"
+                          f"font-style:{estilo};font-weight:{peso}}}")
+    return "".join(regras)
+
+
+def marca(negativa: bool = False) -> str:
+    simbolo = data_uri(RAIZ / f"assets/marca/RETEAR_simbolo_{'negativa' if negativa else 'principal'}.svg")
+    cor = "#fff" if negativa else "#1f387b"
+    return (f'<div class="marca"><img src="{simbolo}" alt=""><span style="color:{cor}">RETEAR</span></div>')
+
+
+BASE = """*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1200px;height:630px;overflow:hidden;font-family:Inter,sans-serif}
+body{position:relative}
+.marca{position:absolute;left:64px;top:46px;display:flex;align-items:center;gap:12px;z-index:5}
+.marca img{height:30px}.marca span{font-size:15px;letter-spacing:.32em;font-weight:500}
+.url{position:absolute;left:64px;bottom:42px;font-size:14px;letter-spacing:.24em;text-transform:uppercase;z-index:5}
+"""
+
+
+def modelo_ecossistema(p):
     logo = data_uri(RAIZ / "assets/marca/RETEAR_logo_principal.svg")
-    foto = p.get("foto")
-    direita = (f'<div class="foto" style="background-image:url({data_uri(RAIZ / foto)})"></div>' if foto
-               else f'<div class="marca"><img src="{logo}" alt=""></div>')
-    return f"""<!doctype html><html><head><meta charset="utf-8"><style>
-*{{margin:0;padding:0;box-sizing:border-box}}
-html,body{{width:1200px;height:630px;font-family:Inter,sans-serif;color:{TEXT}}}
-body{{display:flex;background:radial-gradient(ellipse at 78% 55%,#dfe9e6 0,#eef2f3 45%,#f6f7f8 100%)}}
-.txt{{flex:1;padding:58px 0 52px 72px;display:flex;flex-direction:column}}
-.eyebrow{{margin-top:auto;font-size:17px;letter-spacing:.22em;text-transform:uppercase;color:{TEAL};font-weight:600}}
-h1{{margin-top:18px;font-size:76px;line-height:1.02;letter-spacing:-.035em;font-weight:600;color:{NAVY}}}
-h1 span{{display:block;color:{STEEL}}}
-p{{margin-top:24px;font-size:25px;line-height:1.38;max-width:600px;color:#3a4652}}
-.rodape{{margin-top:auto;padding-top:28px;font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:{STEEL};display:flex;gap:14px;align-items:center}}
-.rodape i{{display:block;width:40px;height:2px;background:{TEAL}}}
-.marca{{width:430px;display:flex;align-items:center;justify-content:center;padding-right:40px}}
-.marca img{{width:330px}}
-.foto{{width:440px;background-size:175%;background-position:42% 18%;border-left:6px solid {TEAL}}}
-</style></head><body>
-<div class="txt"><div class="eyebrow">{p['eyebrow']}</div>
-<h1>{p['a']}<span>{p['b']}</span></h1><p>{p['lead']}</p>
-<div class="rodape"><i></i>retear.com.br</div></div>{direita}</body></html>"""
+    return f"""<style>{BASE}
+body{{background:radial-gradient(circle at 70% 50%,rgba(46,188,82,.20),transparent 38%),
+ radial-gradient(circle at 20% 30%,rgba(131,180,187,.18),transparent 40%),#e4e6e6;color:#111}}
+.txt{{position:absolute;left:64px;top:150px;width:640px}}
+small{{display:block;font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:#6c7478}}
+h1{{margin-top:22px;font-size:92px;line-height:.98;letter-spacing:-.055em;font-weight:500}}
+p{{margin-top:26px;font-size:21px;line-height:1.55;color:#4a5257;max-width:560px}}
+.logo{{position:absolute;right:70px;top:120px;width:380px}}
+.url{{color:#4a5257}}
+</style>{marca()}<div class="txt"><small>Infraestrutura operacional regenerativa</small>
+<h1>Sistemas criam continuidade.</h1>
+<p>Inteligência operacional, rastreabilidade e automação progressiva para a indústria têxtil.</p></div>
+<img class="logo" src="{logo}" alt=""><div class="url">retear.com.br</div>"""
+
+
+def modelo_arquitetura(p):
+    capas = "".join(
+        f'<img class="capa c{i}" src="{data_uri(RAIZ / f"imagens/governanca/capa-{n}.webp")}" alt="">'
+        for i, n in enumerate(["memorando", "contrato", "postulado", "manifesto"]))
+    return f"""<style>{BASE}
+body{{color:#fff;background:radial-gradient(circle at 80% 30%,rgba(131,180,187,.22),transparent 34%),
+ radial-gradient(circle at 12% 90%,rgba(46,188,82,.16),transparent 36%),#060606}}
+.txt{{position:absolute;left:64px;top:160px;width:640px;z-index:3}}
+small{{display:block;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#83b4bb}}
+h1{{margin-top:24px;font-size:68px;line-height:1;letter-spacing:-.07em;font-weight:500;white-space:nowrap}}
+h1 span{{display:block;color:#83b4bb}}
+p{{margin-top:28px;font-size:20px;line-height:1.6;color:rgba(255,255,255,.66);max-width:520px}}
+.capa{{position:absolute;width:215px;border-radius:6px;box-shadow:0 24px 60px rgba(0,0,0,.6)}}
+.c0{{right:250px;top:170px;transform:rotate(-12deg);opacity:.55}}
+.c1{{right:175px;top:140px;transform:rotate(-6deg);opacity:.75}}
+.c2{{right:100px;top:115px;transform:rotate(0deg);opacity:.9}}
+.c3{{right:26px;top:98px;transform:rotate(6deg)}}
+.url{{color:rgba(255,255,255,.55)}}
+</style>{marca(True)}<div class="txt"><small>RETEAR / Estrutura institucional</small>
+<h1>Uma arquitetura para<span>organizar e evoluir.</span></h1>
+<p>Manifesto, departamentos e governança: pesquisa, desenvolvimento, tecnologia e engenharia aplicada.</p></div>
+{capas}<div class="url">retear.com.br · Governança e contratos</div>"""
+
+
+def modelo_nr1(p):
+    foto = data_uri(RAIZ / "imagens/costureira-editorial.jpg")
+    return f"""<style>{BASE}
+body{{background:#eceef0;color:#151515}}
+.folha{{position:absolute;inset:22px;background:#fff;border-radius:30px}}
+.txt{{position:absolute;left:64px;top:118px;width:640px;z-index:3}}
+.badges{{display:flex;align-items:center;gap:16px}}
+.badge{{padding:9px 18px;border-radius:999px;background:#e6ebf4;color:#1f387b;font-size:13px;font-weight:700;letter-spacing:.12em}}
+.data{{font-size:14px;color:#6b7280}}
+h1{{margin-top:26px;font-family:Montserrat,sans-serif;font-weight:800;font-size:64px;line-height:.94;letter-spacing:-.045em;text-transform:uppercase}}
+p{{margin-top:24px;font-size:21px;line-height:1.5;color:#1f387b;max-width:560px}}
+.foto{{position:absolute;right:52px;top:52px;width:400px;height:526px;border-radius:26px;
+ background:url({foto}) center/cover;clip-path:polygon(9% 0,100% 0,100% 100%,0 100%)}}
+.chip{{position:absolute;right:76px;width:330px;padding:14px 18px;border-radius:14px;color:#fff;
+ background:rgba(20,22,26,.55);backdrop-filter:blur(8px);font-size:15px}}
+.chip small{{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;margin-bottom:4px}}
+.chip.a{{top:76px}}.chip.b{{bottom:76px}}
+.url{{color:#6b7280;bottom:52px}}
+</style><div class="folha"></div>{marca()}<div class="txt">
+<div class="badges"><span class="badge">NR-1 NA PRÁTICA</span><span class="data">Adequação obrigatória a partir de 26/05/2026</span></div>
+<h1>Riscos psicossociais não são mais opcionais.</h1>
+<p>Adequação legal virando resultado operacional, proteção jurídica e cultura saudável para a sua confecção.</p></div>
+<div class="foto"></div><div class="chip a"><small>Governança operacional</small>Monitoramento contínuo</div>
+<div class="chip b"><small>Indicadores organizacionais</small>Liderança rastreável</div><div class="url">retear.com.br</div>"""
+
+
+def modelo_feitura(p):
+    foto = data_uri(RAIZ / "assets/img/feitura-banner-atelie-site.jpg")
+    return f"""<style>{BASE}
+body{{background:#e8e3d8;color:#171713}}
+.folha{{position:absolute;inset:20px;background:#f5f1e8;border:1px solid #d8cfbf}}
+.txt{{position:absolute;left:64px;top:104px;width:600px;z-index:3}}
+.tags{{display:flex;align-items:center;gap:18px;font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.14em;color:#394337}}
+.tag{{padding:8px 14px;border:1px solid #394337;text-transform:uppercase}}
+.tags i{{display:inline-block;width:8px;height:8px;border-radius:50%;background:#a65f43;margin-right:8px}}
+.tags em{{font-style:normal;font-family:Inter,sans-serif;letter-spacing:0;font-size:14px;color:#716f66}}
+h1{{margin-top:40px;font-family:'Libre Baskerville',Georgia,serif;font-weight:400;font-size:56px;line-height:1.14;letter-spacing:-.035em}}
+h1 i{{font-style:italic}}
+p{{margin-top:26px;font-size:21px;line-height:1.55;color:#3c3b35;max-width:540px}}
+.foto{{position:absolute;right:20px;top:20px;bottom:20px;width:470px;background:url({foto}) 50% 60%/cover;
+ clip-path:polygon(12% 0,100% 0,100% 100%,0 100%)}}
+.url{{font-family:'DM Mono',monospace;color:#716f66;left:64px;bottom:50px}}
+</style><div class="folha"></div>{marca()}<div class="txt">
+<div class="tags"><span class="tag">FEITURA · Lançamento</span><em><i></i>Lista de interesse aberta</em></div>
+<h1>Todo produto tem um <i>trabalho</i> por trás.</h1>
+<p>Custo, tempo e capacidade produtiva na mesma conversa, para quem produz e para quem precisa produzir.</p></div>
+<div class="foto"></div><div class="url">retear.com.br</div>"""
+
+
+def modelo_gabardine(p):
+    return f"""<style>{BASE}
+body{{background:radial-gradient(circle at 46% 40%,rgba(46,188,82,.16),transparent 34%),
+ radial-gradient(circle at 80% 70%,rgba(131,180,187,.22),transparent 40%),#dcdfde;color:#111}}
+.txt{{position:absolute;left:64px;top:130px;width:660px;z-index:3}}
+small{{display:block;font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:#6c7478}}
+h1{{margin-top:20px;font-size:84px;line-height:.98;letter-spacing:-.05em;font-weight:500}}
+h2{{margin-top:28px;font-size:25px;line-height:1.35;font-weight:700;max-width:600px}}
+.vidro{{position:absolute;right:56px;top:120px;width:390px;padding:34px 32px;border-radius:24px;
+ background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.7);box-shadow:0 30px 70px rgba(30,40,45,.14)}}
+.vidro small{{font-size:11px;letter-spacing:.26em}}
+.vidro h3{{margin-top:16px;font-size:31px;line-height:1.16;font-weight:500;letter-spacing:-.02em}}
+.chips{{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap}}
+.chips span{{padding:9px 14px;border-radius:999px;background:#fff;font-size:12px;letter-spacing:.14em;font-weight:600}}
+.url{{color:#4a5257}}
+</style>{marca()}<div class="txt"><small>Frente estrutural</small>
+<h1>GABARDINE ·<br>Creative-tech</h1>
+<h2>R&amp;D aplicada à materialização estratégica de marcas, operações e experiências digitais.</h2></div>
+<div class="vidro"><small>Infraestrutura front-end</small><h3>Marca, interface e experiência como infraestrutura estratégica.</h3>
+<div class="chips"><span>CREATIVE-TECH</span><span>UX/UI SYSTEMS</span></div></div><div class="url">retear.com.br</div>"""
+
+
+MODELOS = {"ecossistema": modelo_ecossistema, "arquitetura": modelo_arquitetura, "nr1": modelo_nr1,
+           "feitura": modelo_feitura, "gabardine": modelo_gabardine}
+
+
+def html_card(p: dict) -> str:
+    return f'<!doctype html><html><head><meta charset="utf-8"><style>{font_face()}</style></head><body>{MODELOS[p["modelo"]](p)}</body></html>'
 
 
 def gerar_cards() -> None:
@@ -84,10 +201,10 @@ def gerar_cards() -> None:
         nav = pw.chromium.launch()
         pagina = nav.new_page(viewport={"width": 1200, "height": 630})
         for p in PAGINAS:
-            if "a" not in p:
+            if "modelo" not in p:
                 continue
             pagina.set_content(html_card(p))
-            pagina.wait_for_timeout(300)
+            pagina.wait_for_timeout(600)
             pagina.screenshot(path=str(destino / p["card"]), type="jpeg", quality=88)
             print("card:", p["card"])
         nav.close()
@@ -104,7 +221,7 @@ def bloco_meta(p: dict, html: str, recuo: str) -> str:
     titulo = ATTR("og:title", cabeca) or " ".join(re.search(r"<title>(.*?)</title>", cabeca, re.S).group(1).split())
     descricao = ATTR("og:description", cabeca) or ATTR("description", cabeca)
     imagem = f"{SITE}/assets/og/{p['card']}"
-    alt = p.get("alt") or f"{p['a']} {p['b']} {p['lead']}"
+    alt = p["alt"]
     linhas = [
         "<!-- Card de compartilhamento (Open Graph / X): gerado por tools/og/gerar_cards_og.py -->",
         '<meta property="og:type" content="website">',
