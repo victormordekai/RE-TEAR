@@ -1,0 +1,264 @@
+/* =========================================================
+   MALHA RETEAR · cena "Hoje × Com MALHA RETEAR" (frentes/malha.html)
+   V001.0.0 · 11.12.2026
+   - Sem bibliotecas: SVG + requestAnimationFrame.
+   - Só anda quando o quadro está visível; segurar o mouse ou o dedo pausa.
+   - prefers-reduced-motion: mostra o resultado de cada modo, parado.
+   Estilos: css/frentes/malha.css
+   ========================================================= */
+(() => {
+  const raiz = document.querySelector('.malha-virada');
+  if (!raiz) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const REDUZIR = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const quadro = raiz.querySelector('.malha-quadro');
+  const cena = raiz.querySelector('.malha-cena');
+  const legenda = raiz.querySelector('.malha-legenda');
+  const cont = { perdidos: raiz.querySelector('[data-contador="perdidos"]'), expedidos: raiz.querySelector('[data-contador="expedidos"]') };
+  const botoes = [...raiz.querySelectorAll('.malha-alternar button')];
+
+  const LEGENDA = {
+    sem: 'Os pedidos chegam por vários canais e cada setor recebe a informação de um jeito. Sem fila e sem caminho, eles se perdem dentro da empresa e nada chega à expedição.',
+    com: 'A MALHA RETEAR recebe cada venda, transforma em pedido com data e lugar na fila, e conduz o trabalho de setor em setor até a expedição. A trama entre os setores é o que sustenta o fluxo.',
+  };
+
+  const el = (tag, attrs = {}, pai) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (pai) pai.appendChild(n);
+    return n;
+  };
+  const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const acaso = (lista) => lista[Math.floor(Math.random() * lista.length)];
+
+  /* ---------- desenho fixo ----------
+     Tela larga: três blocos lado a lado. Tela estreita (celular): os mesmos blocos empilhados,
+     para o texto continuar legível. */
+  const RETRATO = quadro.clientWidth < 560;
+  const L = RETRATO ? {
+    caixa: '0 0 480 860',
+    blocos: [[14, 34, 452, 170], [14, 224, 452, 410], [14, 654, 452, 190]],
+    titulos: [['CANAIS DE VENDA', 240, 62], ['SUA EMPRESA', 240, 252], ['ENTREGAS', 240, 682]],
+    canais: [[30, 82], [250, 82], [30, 140], [250, 140]],
+    saidaCanal: (x, y) => ({ x: x + 100, y: y + 40 }),
+    setores: [['Comercial', 150, 310], ['Desenvolvimento', 330, 310], ['Compras', 150, 420], ['Produção', 330, 420], ['Acabamento', 150, 530], ['Financeiro', 330, 530]],
+    vizinho: (a, b) => Math.abs(a.x - b.x) <= 200 && Math.abs(a.y - b.y) <= 120,
+    saida: [160, 715, 160, 70], ponto: { x: 240, y: 715 }, nucleo: [160, 596],
+    tramaH: (k) => { const y = 280 + k * 56; return `M26 ${y} C 120 ${y - 12}, 180 ${y + 12}, 240 ${y} S 360 ${y - 12}, 454 ${y}`; },
+    tramaV: (k) => { const x = 40 + k * 66; return `M${x} 270 C ${x - 12} 340, ${x + 12} 420, ${x} 470 S ${x - 12} 560, ${x} 620`; },
+  } : {
+    caixa: '0 0 960 460',
+    blocos: [[14, 34, 212, 400], [250, 34, 460, 400], [734, 34, 212, 400]],
+    titulos: [['CANAIS DE VENDA', 120, 62], ['SUA EMPRESA', 480, 62], ['ENTREGAS', 840, 62]],
+    canais: [[30, 90], [30, 170], [30, 250], [30, 330]],
+    saidaCanal: (x, y) => ({ x: x + 180, y: y + 20 }),
+    setores: [['Comercial', 330, 150], ['Desenvolvimento', 330, 300], ['Compras', 480, 150], ['Produção', 480, 300], ['Acabamento', 630, 150], ['Financeiro', 630, 300]],
+    vizinho: (a, b) => Math.abs(a.x - b.x) <= 150 && Math.abs(a.y - b.y) <= 150,
+    saida: [760, 185, 160, 70], ponto: { x: 760, y: 220 }, nucleo: [400, 392],
+    tramaH: (k) => { const y = 96 + k * 56; return `M262 ${y} C 360 ${y - 14}, 420 ${y + 14}, 480 ${y} S 600 ${y - 14}, 698 ${y}`; },
+    tramaV: (k) => { const x = 280 + k * 66; return `M${x} 80 C ${x - 12} 160, ${x + 12} 240, ${x} 300 S ${x - 12} 380, ${x} 420`; },
+  };
+  const svg = el('svg', { viewBox: L.caixa, 'aria-hidden': 'true' }, cena);
+  const camadaFios = el('g', {}, svg);
+  const camadaBase = el('g', {}, svg);
+  const camadaPedidos = el('g', {}, svg);
+
+  L.blocos.forEach(([x, y, w, h]) => el('rect', { x, y, width: w, height: h, rx: 16, class: 'mc-bloco' }, camadaBase));
+  L.titulos.forEach(([t, x, y]) => { el('text', { x, y, class: 'mc-titulo', 'text-anchor': 'middle' }, camadaBase).textContent = t; });
+
+  const CANAIS = ['Loja virtual', 'CRM', 'Marketplace', 'Representantes'].map((nome, i) => {
+    const [x, y] = L.canais[i];
+    const g = el('g', { class: 'mc-canal' }, camadaBase);
+    el('rect', { x, y, width: RETRATO ? 200 : 180, height: 40, rx: 10 }, g);
+    el('text', { x: x + 16, y: y + 24.5 }, g).textContent = nome;
+    return L.saidaCanal(x, y);
+  });
+
+  // Setores em fileiras: o caminho do pedido zigue-zagueia entre elas, como um fio na trama.
+  const SETORES = L.setores.map(([nome, x, y]) => {
+    const g = el('g', { class: 'mc-setor' }, camadaBase);
+    el('circle', { cx: x, cy: y, r: 34 }, g);
+    el('text', { x, y: y + 52 }, g).textContent = nome;
+    return { nome, x, y, g };
+  });
+  const CAMINHO = [0, 1, 2, 3, 4];
+
+  const [sx, sy, sw, sh] = L.saida;
+  const saida = el('g', { class: 'mc-saida' }, camadaBase);
+  el('rect', { x: sx, y: sy, width: sw, height: sh, rx: 12 }, saida);
+  el('text', { x: sx + sw / 2, y: sy + 31 }, saida).textContent = 'Expedição';
+  const textoSaida = el('text', { x: sx + sw / 2, y: sy + 53, class: 'mc-titulo' }, saida);
+  const PONTO_SAIDA = L.ponto;
+  const CENTRO_SAIDA = { x: sx + sw / 2, y: sy + sh / 2 };
+
+  const nucleo = el('g', { class: 'mc-nucleo' }, camadaBase);
+  el('rect', { x: L.nucleo[0], y: L.nucleo[1], width: 160, height: 28, rx: 14 }, nucleo);
+  el('text', { x: L.nucleo[0] + 80, y: L.nucleo[1] + 18 }, nucleo).textContent = 'MALHA RETEAR';
+
+  /* ---------- a malha (aparece no modo "com") ---------- */
+  const fios = [];
+  const fio = (d, classe = '') => {
+    const p = el('path', { d, class: 'mc-fio ' + classe }, camadaFios);
+    fios.push(p);
+    return p;
+  };
+  const curva = (a, b, dobra = 0) => {
+    const mx = (a.x + b.x) / 2 + (RETRATO ? dobra : 0), my = (a.y + b.y) / 2 + (RETRATO ? 0 : dobra);
+    return `M${a.x} ${a.y} Q${mx} ${my} ${b.x} ${b.y}`;
+  };
+  CANAIS.forEach((c) => fio(curva(c, SETORES[0], 18)));
+  // Trama: cada setor ligado aos vizinhos (fileiras, colunas e diagonais).
+  for (let i = 0; i < SETORES.length; i++) {
+    for (let j = i + 1; j < SETORES.length; j++) {
+      const a = SETORES[i], b = SETORES[j];
+      if (L.vizinho(a, b)) fio(curva(a, b, a.y === b.y || a.x === b.x ? -14 : 0));
+    }
+  }
+  fio(curva(SETORES[4], PONTO_SAIDA, -10));
+  fio(curva(SETORES[5], PONTO_SAIDA, 10));
+  // Fios de trama atravessando a empresa: trama (horizontal) e urdume (vertical) ondulados.
+  for (let k = 0; k < 6; k++) fio(L.tramaH(k), 'mc-fio--trama');
+  for (let k = 0; k < 7; k++) fio(L.tramaV(k), 'mc-fio--trama');
+  fios.forEach((p) => {
+    const L = p.getTotalLength();
+    p.style.strokeDasharray = `${L}`;
+    p.style.strokeDashoffset = `${L}`;
+    p.style.transition = 'stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1), opacity .8s';
+  });
+  function tecer(ligar) {
+    fios.forEach((p, i) => {
+      p.style.transitionDelay = ligar ? `${(i % 12) * 0.06}s` : '0s';
+      p.style.strokeDashoffset = ligar ? '0' : `${p.getTotalLength()}`;
+    });
+  }
+
+  /* ---------- estado ---------- */
+  const st = { modo: 'sem', pedidos: [], perdidos: 0, expedidos: 0, ultimo: 0, relogio: 0, visivel: false, segurado: false, tocado: false, quadro: 0 };
+
+  function contar() {
+    cont.perdidos.textContent = String(st.perdidos);
+    cont.expedidos.textContent = String(st.expedidos);
+    textoSaida.textContent = st.expedidos ? `${st.expedidos} EXPEDIDOS` : 'NADA SAIU';
+    saida.classList.toggle('is-ativa', st.modo === 'com');
+  }
+
+  function novoPedido(agora) {
+    const canal = acaso(CANAIS);
+    const c = el('circle', { r: 6, cx: canal.x, cy: canal.y, class: 'mc-pedido' }, camadaPedidos);
+    const trechos = [];
+    let de = { x: canal.x, y: canal.y };
+    let t = agora;
+    if (st.modo === 'com') {
+      c.classList.add('is-na-malha');
+      for (const i of CAMINHO) {
+        const s = SETORES[i];
+        trechos.push({ de, para: { x: s.x, y: s.y }, ini: t, dur: 560, setor: s });
+        de = { x: s.x, y: s.y };
+        t += 620;
+      }
+      trechos.push({ de, para: CENTRO_SAIDA, ini: t, dur: 600, fim: 'expedir' });
+    } else {
+      const saltos = 2 + Math.floor(Math.random() * 3);
+      for (let k = 0; k < saltos; k++) {
+        const s = acaso(SETORES);
+        const para = { x: s.x + (Math.random() - 0.5) * 70, y: s.y + (Math.random() - 0.5) * 70 };
+        trechos.push({ de, para, ini: t, dur: 700 + Math.random() * 500, setor: s, confuso: true });
+        de = para;
+        t += 1100 + Math.random() * 400;
+      }
+      trechos.push({ de, para: de, ini: t, dur: 900, fim: 'perder' });
+    }
+    st.pedidos.push({ c, trechos, modo: st.modo });
+  }
+
+  function interrogacao(x, y) {
+    const q = el('text', { x, y: y - 12, class: 'mc-interrogacao' }, camadaPedidos);
+    q.textContent = '?';
+    setTimeout(() => q.remove(), 900);
+  }
+
+  function passo(agora) {
+    const intervalo = st.modo === 'com' ? 650 : 900;
+    if (agora - st.ultimo > intervalo && st.pedidos.length < 26) { novoPedido(agora); st.ultimo = agora; }
+    SETORES.forEach((s) => s.g.classList.remove('is-ativo', 'is-confuso'));
+    st.pedidos = st.pedidos.filter((p) => {
+      const tr = p.trechos.find((x) => agora < x.ini + x.dur) || p.trechos[p.trechos.length - 1];
+      const k = Math.min(1, Math.max(0, (agora - tr.ini) / tr.dur));
+      const e = ease(k);
+      p.c.setAttribute('cx', lerp(tr.de.x, tr.para.x, e).toFixed(1));
+      p.c.setAttribute('cy', lerp(tr.de.y, tr.para.y, e).toFixed(1));
+      if (tr.setor && k > 0.6) tr.setor.g.classList.add(tr.confuso ? 'is-confuso' : 'is-ativo');
+      if (tr.fim === 'perder') {
+        if (!p.marcado && k > 0) { p.marcado = true; p.c.classList.add('is-perdido'); interrogacao(tr.de.x, tr.de.y); }
+        p.c.setAttribute('opacity', String(1 - k));
+        if (k >= 1) { p.c.remove(); if (p.modo === st.modo) { st.perdidos++; contar(); } return false; }
+      }
+      if (tr.fim === 'expedir' && k >= 1) { p.c.remove(); if (p.modo === st.modo) { st.expedidos++; contar(); } return false; }
+      return true;
+    });
+  }
+
+  function laco(t) {
+    if (st.visivel && !st.segurado) {
+      if (!st.ancora) st.ancora = t - st.relogio;
+      st.relogio = t - st.ancora;
+      passo(st.relogio);
+      if (!st.tocado && st.modo === 'sem' && st.relogio > 9000) mudar('com', false);
+    } else {
+      st.ancora = 0;
+    }
+    st.quadro = requestAnimationFrame(laco);
+  }
+
+  /* ---------- modo parado (movimento reduzido) ---------- */
+  function estatico() {
+    camadaPedidos.replaceChildren();
+    SETORES.forEach((s) => s.g.classList.remove('is-ativo', 'is-confuso'));
+    if (st.modo === 'sem') {
+      SETORES.forEach((s, i) => {
+        el('circle', { r: 6, cx: s.x + 40, cy: s.y - 30, class: 'mc-pedido is-perdido' }, camadaPedidos);
+        const q = el('text', { x: s.x + 40, y: s.y - 42, class: 'mc-interrogacao' }, camadaPedidos);
+        q.textContent = '?';
+        s.g.classList.toggle('is-confuso', i % 2 === 0);
+      });
+      st.perdidos = 6; st.expedidos = 0;
+    } else {
+      CAMINHO.forEach((i) => { SETORES[i].g.classList.add('is-ativo'); el('circle', { r: 6, cx: SETORES[i].x + 30, cy: SETORES[i].y - 26, class: 'mc-pedido is-na-malha' }, camadaPedidos); });
+      st.perdidos = 0; st.expedidos = 12;
+    }
+    contar();
+  }
+
+  function mudar(modo, porToque) {
+    if (porToque) st.tocado = true;
+    st.modo = modo;
+    st.perdidos = 0; st.expedidos = 0; st.ultimo = 0;
+    camadaPedidos.replaceChildren();
+    st.pedidos = [];
+    botoes.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modo === modo)));
+    quadro.classList.toggle('is-com', modo === 'com');
+    tecer(modo === 'com');
+    legenda.textContent = LEGENDA[modo];
+    if (REDUZIR) estatico(); else contar();
+  }
+
+  botoes.forEach((b) => b.addEventListener('click', () => mudar(b.dataset.modo, true)));
+
+  /* ---------- pausa e visibilidade ---------- */
+  quadro.tabIndex = 0;
+  const dica = document.createElement('span');
+  dica.className = 'malha-dica';
+  dica.textContent = REDUZIR ? 'Use os botões para comparar' : 'Segure para pausar';
+  quadro.appendChild(dica);
+  if (!REDUZIR) {
+    const pausar = (v) => { st.segurado = v; quadro.classList.toggle('is-pausado', v); dica.textContent = v ? 'Pausado · solte para continuar' : 'Segure para pausar'; };
+    quadro.addEventListener('pointerdown', (e) => { if (e.button === 0) pausar(true); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => quadro.addEventListener(ev, () => pausar(false)));
+    quadro.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pausar(!st.segurado); } });
+  }
+  new IntersectionObserver((itens) => { st.visivel = itens.some((i) => i.isIntersecting); }, { threshold: 0.25 }).observe(quadro);
+
+  mudar('sem', false);
+  if (!REDUZIR) st.quadro = requestAnimationFrame(laco);
+})();
