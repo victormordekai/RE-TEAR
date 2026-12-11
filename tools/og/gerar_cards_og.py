@@ -29,6 +29,8 @@ PAGINAS = [
      "modelo": "feitura", "alt": "FEITURA em lançamento · Todo produto tem um trabalho por trás."},
     {"html": "frentes/gabardine.html", "url": "/frentes/gabardine.html", "card": "gabardine-og-1200x630.jpg",
      "modelo": "gabardine", "alt": "GABARDINE · Creative-tech R&D aplicada a marcas, operações e experiências digitais."},
+    {"html": "frentes/malha.html", "url": "/frentes/malha.html", "card": "malha-og-1200x630.jpg", "modelo": "malha",
+     "alt": "MALHA RETEAR · Do pedido vendido ao pedido entregue. Integração e governança da produção."},
     {"html": "frentes/ourela.html", "url": "/frentes/ourela.html", "card": "ourela-frente-og-1200x630.jpg",
      "alt": "OURELA-IA · Sua gestão não para quando você para."},
     {"html": "frentes/ourela_escrito_manual.html", "url": "/frentes/ourela_escrito_manual.html",
@@ -164,7 +166,31 @@ h2{{margin-top:28px;font-size:25px;line-height:1.35;font-weight:700;max-width:60
 {logo_direita()}<div class="url">retear.com.br</div>"""
 
 
-MODELOS = {"ecossistema": modelo_ecossistema, "arquitetura": modelo_arquitetura, "nr1": modelo_nr1,
+def modelo_malha(p):
+    """Fundo escuro com a trama (urdume e trama) e a logo RETEAR negativa à direita, como o hero da página."""
+    fios_v = "".join(f'<i class="v" style="left:{x}px;animation-delay:0s"></i>' for x in range(640, 1200, 70))
+    fios_h = "".join(f'<i class="h" style="top:{y}px"></i>' for y in range(40, 630, 70))
+    return f"""<style>{BASE}
+body{{color:#fff;background:linear-gradient(135deg,#1f387b 0%,#0b0e13 62%)}}
+.trama{{position:absolute;inset:0;z-index:1}}
+.trama i{{position:absolute;display:block}}
+.trama .v{{top:0;bottom:0;width:2px;background:linear-gradient(180deg,transparent,rgba(131,180,187,.55),transparent)}}
+.trama .h{{left:560px;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(46,188,82,.55),transparent)}}
+.txt{{position:absolute;left:64px;top:128px;width:640px;z-index:3}}
+small{{display:block;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#2ebc52}}
+h1{{margin-top:20px;font-size:92px;line-height:.95;letter-spacing:-.05em;font-weight:500}}
+h2{{margin-top:28px;font-size:27px;line-height:1.3;font-weight:600;max-width:580px}}
+p{{margin-top:16px;font-size:19px;color:rgba(233,238,241,.78)}}
+.logo{{opacity:.95}}
+.url{{color:#83b4bb}}
+</style><div class="trama">{fios_v}{fios_h}</div>{marca(True)}<div class="txt"><small>Frente estrutural RETEAR</small>
+<h1>MALHA<br>RETEAR</h1>
+<h2>Do pedido vendido ao pedido entregue.</h2>
+<p>Integração e governança da produção.</p></div>
+{logo_direita(True)}<div class="url">retear.com.br/frentes/malha</div>"""
+
+
+MODELOS = {"malha": modelo_malha, "ecossistema": modelo_ecossistema, "arquitetura": modelo_arquitetura, "nr1": modelo_nr1,
            "feitura": modelo_feitura, "gabardine": modelo_gabardine}
 
 

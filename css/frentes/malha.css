@@ -127,6 +127,12 @@
 .malha-passos span { padding: .55rem .9rem; border-radius: 999px; border: 1px solid var(--malha-linha); font-size: .76rem; color: #dfe7ea; position: relative; }
 .malha-passos span + span::before { content: "→"; position: absolute; left: -.55rem; top: 50%; transform: translate(-50%, -50%); color: var(--malha-verde); font-size: .7rem; }
 
+.malha-governanca { background: linear-gradient(140deg, #13254f, var(--malha-fundo) 70%); }
+.malha-pilares { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.malha-pilares li { padding: 1rem 1.1rem; border: 1px solid var(--malha-linha); border-radius: 16px; display: flex; flex-direction: column; gap: .4rem; }
+.malha-pilares b { color: #fff; font-weight: 600; }
+.malha-pilares span { color: rgba(233, 238, 241, .72); font-size: .88rem; line-height: 1.6; }
+
 @media (max-width: 1024px) {
   .malha-virada__grade, .malha-painel { grid-template-columns: 1fr; }
   .malha-fios { grid-template-columns: repeat(2, 1fr); }
@@ -134,6 +140,7 @@
 @media (max-width: 680px) {
   .malha-fios, .malha-demos { grid-template-columns: 1fr; }
   .malha-painel { padding: 2rem 1.4rem; }
+  .malha-pilares { grid-template-columns: 1fr; }
   .demo-numeros { grid-template-columns: repeat(2, 1fr); }
   .malha-alternar { border-radius: 18px; }
 }
