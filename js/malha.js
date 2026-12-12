@@ -6,11 +6,38 @@
    - prefers-reduced-motion: mostra o resultado de cada modo, parado.
    Estilos: css/frentes/malha.css
    ========================================================= */
+/* Preferência de movimento da página: sistema (prefers-reduced-motion) OU a caixa
+   "REDUZIR MOVIMENTOS" do HUD. Com movimento reduzido, nenhuma interação animada roda. */
+window.RETEAR_MOV = (() => {
+  const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const CHAVE = 'retear.reduzirMovimento';
+  let usuario = false;
+  try { usuario = localStorage.getItem(CHAVE) === '1'; } catch (e) { usuario = false; }
+  const ouvintes = [];
+  const reduzido = () => mq.matches || usuario;
+  const aplicar = () => {
+    document.documentElement.classList.toggle('malha-reduzir', reduzido());
+    ouvintes.forEach((fn) => fn(reduzido()));
+  };
+  mq.addEventListener('change', aplicar);
+  document.documentElement.classList.toggle('malha-reduzir', reduzido());
+  return {
+    reduzido,
+    peloSistema: () => mq.matches,
+    definir(v) {
+      usuario = Boolean(v);
+      try { localStorage.setItem(CHAVE, usuario ? '1' : '0'); } catch (e) { /* sem armazenamento: vale só nesta visita */ }
+      aplicar();
+    },
+    ouvir(fn) { ouvintes.push(fn); },
+  };
+})();
+
 (() => {
   const raiz = document.querySelector('.malha-virada');
   if (!raiz) return;
   const NS = 'http://www.w3.org/2000/svg';
-  const REDUZIR = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduz = () => window.RETEAR_MOV.reduzido();
   const quadro = raiz.querySelector('.malha-quadro');
   const cena = raiz.querySelector('.malha-cena');
   const legenda = raiz.querySelector('.malha-legenda');
@@ -240,7 +267,7 @@
     quadro.classList.toggle('is-com', modo === 'com');
     tecer(modo === 'com');
     legenda.textContent = LEGENDA[modo];
-    if (REDUZIR) estatico(); else contar();
+    if (reduz()) estatico(); else contar();
   }
 
   botoes.forEach((b) => b.addEventListener('click', () => mudar(b.dataset.modo, true)));
@@ -249,10 +276,11 @@
   quadro.tabIndex = 0;
   const dica = document.createElement('span');
   dica.className = 'malha-dica';
-  dica.textContent = REDUZIR ? 'Use os botões para comparar' : 'Segure para pausar';
+  const textoDica = () => (reduz() ? 'Use os botões para comparar' : 'Segure para pausar');
+  dica.textContent = textoDica();
   quadro.appendChild(dica);
-  if (!REDUZIR) {
-    const pausar = (v) => { st.segurado = v; quadro.classList.toggle('is-pausado', v); dica.textContent = v ? 'Pausado · solte para continuar' : 'Segure para pausar'; };
+  {
+    const pausar = (v) => { if (reduz()) return; st.segurado = v; quadro.classList.toggle('is-pausado', v); dica.textContent = v ? 'Pausado · solte para continuar' : 'Segure para pausar'; };
     quadro.addEventListener('pointerdown', (e) => { if (e.button === 0) pausar(true); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => quadro.addEventListener(ev, () => pausar(false)));
     quadro.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pausar(!st.segurado); } });
@@ -260,7 +288,13 @@
   new IntersectionObserver((itens) => { st.visivel = itens.some((i) => i.isIntersecting); }, { threshold: 0.25 }).observe(quadro);
 
   mudar('sem', false);
-  if (!REDUZIR) st.quadro = requestAnimationFrame(laco);
+  if (!reduz()) st.quadro = requestAnimationFrame(laco);
+  window.RETEAR_MOV.ouvir((r) => {
+    cancelAnimationFrame(st.quadro);
+    dica.textContent = textoDica();
+    mudar(st.modo, false);
+    if (!r) st.quadro = requestAnimationFrame(laco);
+  });
 })();
 
 /* Cards recolhidos (seis fios e pilares de governança): o título fica à vista e o texto
@@ -306,7 +340,7 @@
   const trama = card && card.querySelector('.malha-trama');
   if (!trama) return;
   const NS = 'http://www.w3.org/2000/svg';
-  const REDUZIR = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduz = () => window.RETEAR_MOV.reduzido();
   const INTERVALO = 10000, DURACAO = 1700, PONTOS = 56;
   const POS = [0.14, 0.38, 0.62, 0.86];
   const svg = document.createElementNS(NS, 'svg');
@@ -399,12 +433,10 @@
   // Clique, toque ou Enter no card leva à simulação "Hoje × Com MALHA RETEAR".
   const destino = document.querySelector(card.dataset.destino || '');
   if (destino) {
-    const abrir = () => destino.scrollIntoView({ behavior: REDUZIR ? 'auto' : 'smooth', block: 'start' });
+    const abrir = () => destino.scrollIntoView({ behavior: reduz() ? 'auto' : 'smooth', block: 'start' });
     card.addEventListener('click', abrir);
     card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } });
   }
-
-  if (REDUZIR) return;
 
   let visivel = false, rodando = false, onda0 = null;
   const quadro = (agora) => {
@@ -423,12 +455,13 @@
   const acordar = () => { if (!rodando) { rodando = true; requestAnimationFrame(quadro); } };
 
   const onda = () => {
-    if (!visivel || document.hidden || onda0 !== null || est.alvoCursor > 0) return;
+    if (reduz() || !visivel || document.hidden || onda0 !== null || est.alvoCursor > 0) return;
     onda0 = performance.now();
     acordar();
   };
 
   const mover = (e) => {
+    if (reduz()) return;
     const r = trama.getBoundingClientRect();
     est.cx = e.clientX - r.left; est.cy = e.clientY - r.top;
     est.alvoCursor = 1;
@@ -442,6 +475,160 @@
   card.addEventListener('pointercancel', sair);
   card.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') sair(); });
 
+  window.RETEAR_MOV.ouvir((r) => {
+    if (!r) return;
+    onda0 = null; est.forca = 0; est.cursor = 0; est.alvoCursor = 0;
+    desenhar(performance.now());
+  });
   new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }, { threshold: 0.2 }).observe(trama);
   setTimeout(() => { onda(); setInterval(onda, INTERVALO); }, 1200);
+})();
+
+/* "Para quem": a seção é uma malha em que o visitante cai.
+   - Fronteira de cima: em repouso, reta. Quando a seção entra na tela ou o cursor/dedo
+     entra nela, a borda vibra com uma onda que corre de um canto ao outro (pontas presas);
+     a vibração some quando o cursor ou o dedo se afasta.
+   - Campo no cursor: quatro fios verticais e quatro diagonais, curvados para o ponto do
+     cursor, em gradiente radial. Quanto mais fundo na seção, mais fraco; perto da seção
+     seguinte, nenhum movimento.
+   Com movimento reduzido (sistema ou HUD), nada disso aparece. */
+(() => {
+  const secao = document.querySelector('#para-quem');
+  if (!secao) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const reduz = () => window.RETEAR_MOV.reduzido();
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'malha-campo');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = '<defs>'
+    + '<linearGradient id="cp-borda" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0">'
+    + '<stop offset="0" stop-color="#2ebc52" stop-opacity=".15"/><stop offset=".5" stop-color="#7dffa0"/><stop offset="1" stop-color="#2ebc52" stop-opacity=".15"/></linearGradient>'
+    + '<radialGradient id="cp-campo" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1">'
+    + '<stop offset="0" stop-color="#7dffa0" stop-opacity=".95"/><stop offset=".5" stop-color="#83b4bb" stop-opacity=".45"/>'
+    + '<stop offset="1" stop-color="#2ebc52" stop-opacity="0"/></radialGradient></defs>'
+    + '<path class="cp-borda" stroke="url(#cp-borda)"/><g class="cp-campo" stroke="url(#cp-campo)"></g>';
+  secao.prepend(svg);
+  const borda = svg.querySelector('.cp-borda');
+  const gBorda = svg.querySelector('#cp-borda');
+  const gCampo = svg.querySelector('#cp-campo');
+  const grupo = svg.querySelector('.cp-campo');
+  const linhas = Array.from({ length: 8 }, () => {
+    const p = document.createElementNS(NS, 'path');
+    grupo.appendChild(p);
+    return p;
+  });
+
+  let L = 0, A = 0;
+  const est = { pulso: 0, presenca: 0, alvo: 0, x: 0, y: 0, cx: 0, cy: 0 };
+  const medir = () => {
+    L = secao.clientWidth; A = secao.clientHeight;
+    svg.setAttribute('viewBox', `0 0 ${L} ${A}`);
+    gBorda.setAttribute('x2', String(L));
+    desenhar(performance.now());
+  };
+  // 1 na borda de cima, 0 a 90% da altura: a malha "afunda" e para.
+  const fundo = (y) => Math.max(0, Math.min(1, 1 - y / (A * 0.9))) ** 1.4;
+
+  function desenhar(t) {
+    const energia = Math.max(est.pulso, est.presenca * fundo(est.cy) * 0.9);
+    let d = '';
+    const N = 90;
+    for (let k = 0; k <= N; k += 1) {
+      const s = k / N, x = s * L;
+      const preso = Math.sin(Math.PI * s);
+      const y = 1.5 + energia * 18 * preso * Math.sin(s * Math.PI * 6 - t * 0.012);
+      d += `${k ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
+    }
+    borda.setAttribute('d', d);
+
+    const forca = est.presenca * fundo(est.cy);
+    grupo.style.opacity = String(forca);
+    if (forca < 0.003) return;
+    const R = Math.min(170, L * 0.22), gap = R * 0.36, cx = est.cx, cy = est.cy;
+    gCampo.setAttribute('cx', String(cx)); gCampo.setAttribute('cy', String(cy)); gCampo.setAttribute('r', String(R * 1.15));
+    const ponto = (px, py) => {
+      const vx = px - cx, vy = py - cy, r = Math.hypot(vx, vy) || 1;
+      const env = Math.exp(-((r / R) ** 2));
+      const puxa = 1 - 0.32 * forca * env;
+      const vib = 3 * forca * env * Math.sin(r / 16 - t * 0.008);
+      return [cx + vx * puxa + (vx / r) * vib, cy + vy * puxa + (vy / r) * vib];
+    };
+    const dirs = [[0, 1], [Math.SQRT1_2, Math.SQRT1_2]];
+    let i = 0;
+    dirs.forEach(([ux, uy]) => {
+      const nx = -uy, ny = ux;
+      [-1.5, -0.5, 0.5, 1.5].forEach((o) => {
+        let dl = '';
+        for (let k = 0; k <= 40; k += 1) {
+          const s = (k / 40 - 0.5) * 2.6 * R;
+          const [px, py] = ponto(cx + nx * o * gap + ux * s, cy + ny * o * gap + uy * s);
+          dl += `${k ? 'L' : 'M'}${px.toFixed(1)} ${py.toFixed(1)}`;
+        }
+        linhas[i].setAttribute('d', dl);
+        i += 1;
+      });
+    });
+  }
+
+  let rodando = false;
+  const quadro = (t) => {
+    est.pulso *= 0.982;
+    if (est.pulso < 0.01) est.pulso = 0;
+    est.presenca += (est.alvo - est.presenca) * 0.07;
+    if (est.alvo === 0 && est.presenca < 0.004) est.presenca = 0;
+    est.cx += (est.x - est.cx) * 0.18; est.cy += (est.y - est.cy) * 0.18;
+    desenhar(t);
+    if (est.pulso > 0 || est.presenca > 0 || est.alvo > 0) requestAnimationFrame(quadro);
+    else { rodando = false; desenhar(t); }
+  };
+  const acordar = () => { if (!rodando && !reduz()) { rodando = true; requestAnimationFrame(quadro); } };
+
+  const mover = (e) => {
+    if (reduz()) return;
+    const r = secao.getBoundingClientRect();
+    est.x = e.clientX - r.left; est.y = e.clientY - r.top;
+    if (est.alvo === 0) { est.cx = est.x; est.cy = est.y; est.pulso = Math.max(est.pulso, 0.8 * fundo(est.y)); }
+    est.alvo = 1;
+    acordar();
+  };
+  const sair = () => { est.alvo = 0; acordar(); };
+  secao.addEventListener('pointermove', mover);
+  secao.addEventListener('pointerdown', mover);
+  secao.addEventListener('pointerleave', sair);
+  secao.addEventListener('pointercancel', sair);
+  secao.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') sair(); });
+
+  // Cair na malha: ao entrar na tela, um pulso na borda.
+  let dentro = false;
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !dentro && !reduz()) { est.pulso = 1; acordar(); }
+    dentro = e.isIntersecting;
+  }, { threshold: 0.15 }).observe(secao);
+
+  window.RETEAR_MOV.ouvir((r) => {
+    if (!r) return;
+    est.pulso = 0; est.presenca = 0; est.alvo = 0;
+    desenhar(0);
+  });
+  medir();
+  new ResizeObserver(medir).observe(secao);
+})();
+
+/* HUD permanente "[ ] REDUZIR MOVIMENTOS": recolhido mostra só a caixa; abre ao passar o
+   mouse ou com o foco. Se o sistema já pede menos movimento, vem marcado e travado. */
+(() => {
+  const hud = document.createElement('div');
+  hud.className = 'malha-hud';
+  hud.innerHTML = '<label><input type="checkbox"><span class="malha-hud__caixa" aria-hidden="true"></span>'
+    + '<span class="malha-hud__texto">REDUZIR MOVIMENTOS</span></label>';
+  document.body.appendChild(hud);
+  const caixa = hud.querySelector('input');
+  const sincronizar = () => {
+    caixa.checked = window.RETEAR_MOV.reduzido();
+    caixa.disabled = window.RETEAR_MOV.peloSistema();
+    hud.title = caixa.disabled ? 'Movimentos reduzidos pelo seu sistema' : '';
+  };
+  caixa.addEventListener('change', () => window.RETEAR_MOV.definir(caixa.checked));
+  window.RETEAR_MOV.ouvir(sincronizar);
+  sincronizar();
 })();

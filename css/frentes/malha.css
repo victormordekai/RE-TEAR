@@ -177,7 +177,35 @@
   .malha-abre, .malha-abrivel { transition: none; }
   .malha-trama .tr-base { animation: none; opacity: .7; }
 }
+/* mesma regra quando o visitante marca "REDUZIR MOVIMENTOS" no HUD */
+html.malha-reduzir { scroll-behavior: auto; }
+html.malha-reduzir .malha-abre, html.malha-reduzir .malha-abrivel, html.malha-reduzir .malha-hero-aside,
+html.malha-reduzir .malha-hero-dica, html.malha-reduzir .fade-up { transition: none !important; }
+html.malha-reduzir .malha-trama .tr-base { animation: none; opacity: .7; }
+html.malha-reduzir .malha-hero-aside[data-destino]:hover, html.malha-reduzir .malha-fio.malha-abrivel:hover { transform: none; }
+html.malha-reduzir .malha-campo { display: none; }
 
 /* ---- "Para quem": a seção inteira em azul escuro, o painel vira conteúdo dela ---- */
 .malha-secao-escura { background: radial-gradient(120% 90% at 85% 10%, rgba(46, 188, 82, .14), transparent 55%), linear-gradient(140deg, #13254f 0%, #0d1a38 45%, var(--malha-fundo) 100%); color: #e9eef1; }
 .malha-secao-escura .malha-painel { background: transparent; padding-left: 0; padding-right: 0; }
+
+/* ---- "Para quem": fronteira que vibra e campo deformado no cursor (js/malha.js) ---- */
+.malha-secao-escura { position: relative; overflow: hidden; }
+.malha-secao-escura > .container { position: relative; z-index: 1; }
+.malha-campo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.malha-campo .cp-borda { fill: none; stroke-width: 2; filter: drop-shadow(0 0 4px rgba(46, 188, 82, .55)); }
+.malha-campo .cp-campo { fill: none; stroke-width: 1.4; stroke-linecap: round; opacity: 0; }
+
+/* ---- HUD "REDUZIR MOVIMENTOS" ---- */
+.malha-hud { position: fixed; left: 1rem; bottom: 1rem; z-index: 60; }
+.malha-hud label { display: flex; align-items: center; gap: 0; padding: .55rem; border-radius: 12px; background: rgba(11, 14, 19, .82); border: 1px solid rgba(131, 180, 187, .3); backdrop-filter: blur(8px); color: #e9eef1; cursor: pointer; font: 600 .66rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .16em; transition: gap .3s, padding .3s; }
+.malha-hud input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.malha-hud__caixa { width: 1.1rem; height: 1.1rem; border: 1.5px solid var(--malha-elo, #83b4bb); border-radius: 3px; display: grid; place-items: center; flex: none; }
+.malha-hud__caixa::after { content: ""; width: .55rem; height: .55rem; border-radius: 1px; background: #2ebc52; transform: scale(0); transition: transform .2s; }
+.malha-hud input:checked + .malha-hud__caixa::after { transform: scale(1); }
+.malha-hud input:focus-visible + .malha-hud__caixa { outline: 2px solid #2ebc52; outline-offset: 2px; }
+.malha-hud input:disabled ~ * { opacity: .7; }
+.malha-hud__texto { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width .35s ease; }
+.malha-hud:hover .malha-hud__texto, .malha-hud:focus-within .malha-hud__texto { max-width: 14rem; }
+.malha-hud:hover label, .malha-hud:focus-within label { gap: .6rem; padding-right: .9rem; }
+html.malha-reduzir .malha-hud__texto, html.malha-reduzir .malha-hud label { transition: none; }
