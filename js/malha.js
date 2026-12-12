@@ -297,29 +297,28 @@ window.RETEAR_MOV = (() => {
   });
 })();
 
-/* Cards recolhidos (seis fios e pilares de governança): o título fica à vista e o texto
-   abre ao passar o mouse (CSS), ao tocar, clicar ou com Enter/Espaço. O painel azul de
-   governança guarda a altura que tem com tudo aberto, para não mudar de tamanho. */
+/* Cards recolhidos (seis fios e pilares de governança), no padrão dos acordeões de
+   Departamentos: o título fica à vista, o círculo "+" gira para "−" ao abrir, e abrir um
+   card fecha o outro do mesmo grupo. Abre com clique, toque, Enter ou Espaço. O painel azul
+   de governança guarda a maior altura possível, para não mudar de tamanho. */
 (() => {
   const cards = [...document.querySelectorAll('.malha-abrivel')];
   if (!cards.length) return;
-  // Com mouse, o card também abre ao passar por cima. "is-contido" segura fechado um card
-  // recolhido pelo clique até o mouse sair, para RECOLHER valer mesmo com o mouse em cima.
-  const PASSA = window.matchMedia('(hover: hover)');
+  const grupo = (card) => card.closest('.malha-fios, .malha-pilares') || card.parentElement;
+  const definir = (card, aberto) => {
+    card.classList.toggle('is-aberto', aberto);
+    card.setAttribute('aria-expanded', String(aberto));
+  };
   const alternar = (card) => {
-    const visivel = card.classList.contains('is-aberto') || (PASSA.matches && card.matches(':hover') && !card.classList.contains('is-contido'));
-    card.classList.toggle('is-aberto', !visivel);
-    card.classList.toggle('is-contido', visivel);
-    card.setAttribute('aria-expanded', String(!visivel));
+    const abrir = !card.classList.contains('is-aberto');
+    if (abrir) grupo(card).querySelectorAll('.malha-abrivel.is-aberto').forEach((outro) => definir(outro, false));
+    definir(card, abrir);
   };
   cards.forEach((card) => {
-    // Gatilho discreto: "MAIS +" em baixo contraste; some quando o card está aberto.
-    const mais = document.createElement('span');
+    const mais = document.createElement('i');
     mais.className = 'malha-mais';
     mais.setAttribute('aria-hidden', 'true');
-    mais.innerHTML = '<b class="malha-mais__mais">MAIS +</b><b class="malha-mais__recolher">RECOLHER ^</b>';
     card.appendChild(mais);
-    card.addEventListener('mouseleave', () => card.classList.remove('is-contido'));
     card.addEventListener('click', () => alternar(card));
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(card); }
@@ -332,9 +331,14 @@ window.RETEAR_MOV = (() => {
   const fixarAltura = () => {
     painel.style.minHeight = '';
     const antes = pilares.map((li) => li.classList.contains('is-aberto'));
-    pilares.forEach((li) => li.classList.add('is-aberto', 'sem-transicao'));
-    painel.style.minHeight = `${painel.getBoundingClientRect().height}px`;
-    pilares.forEach((li, i) => { li.classList.toggle('is-aberto', antes[i]); });
+    pilares.forEach((li) => li.classList.add('sem-transicao'));
+    let maior = 0;
+    pilares.forEach((alvo) => {
+      pilares.forEach((li) => li.classList.toggle('is-aberto', li === alvo));
+      maior = Math.max(maior, painel.getBoundingClientRect().height);
+    });
+    painel.style.minHeight = `${maior}px`;
+    pilares.forEach((li, i) => li.classList.toggle('is-aberto', antes[i]));
     requestAnimationFrame(() => pilares.forEach((li) => li.classList.remove('sem-transicao')));
   };
   fixarAltura();

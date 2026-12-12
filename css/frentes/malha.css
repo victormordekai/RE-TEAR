@@ -141,32 +141,31 @@
 .malha-passos span + span::before { content: "→"; position: absolute; left: -.55rem; top: 50%; transform: translate(-50%, -50%); color: var(--malha-verde); font-size: .7rem; }
 
 .malha-governanca { background: linear-gradient(140deg, #13254f, var(--malha-fundo) 70%); }
-.malha-pilares { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.malha-pilares { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
 .malha-pilares li { padding: 1rem 1.1rem; border: 1px solid var(--malha-linha); border-radius: 16px; display: flex; flex-direction: column; gap: .4rem; }
 .malha-pilares b { color: #fff; font-weight: 600; }
 .malha-pilares span { color: rgba(233, 238, 241, .72); font-size: .88rem; line-height: 1.6; }
 
-/* ---- cards recolhidos: abrem com mouse, dedo, clique ou teclado (js/malha.js) ---- */
-.malha-abrivel { cursor: pointer; transition: border-color .3s, box-shadow .3s, transform .3s; }
+/* ---- cards recolhidos: mesmo comportamento dos acordeões de Departamentos
+   (arquitetura-operacional): título à vista, círculo "+" que gira para "−", um aberto por vez ---- */
+.malha-abrivel { position: relative; cursor: pointer; transition: border-color .3s, box-shadow .3s, transform .3s, background .3s; }
 .malha-abrivel:focus-visible { outline: 2px solid var(--malha-verde); outline-offset: 3px; }
-.malha-abre { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .45s ease, opacity .35s ease; }
+.malha-abre { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .4s ease, opacity .3s ease; }
 .malha-abre > div { overflow: hidden; min-height: 0; }
-.malha-abrivel { position: relative; }
-.malha-mais { position: absolute; top: 1.1rem; right: 1.2rem; font-size: .6rem; font-weight: 600; letter-spacing: .18em; color: var(--malha-azul); opacity: .38; transition: opacity .3s; pointer-events: none; }
-.malha-pilares .malha-mais { position: static; order: 2; margin-left: auto; padding-left: .6rem; font-size: .55rem; color: #e9eef1; opacity: .32; white-space: nowrap; }
+.malha-abrivel.is-aberto .malha-abre { grid-template-rows: 1fr; opacity: 1; }
+.sem-transicao .malha-abre { transition: none; }
+.malha-mais { position: absolute; top: 1.1rem; right: 1.1rem; width: 30px; height: 30px; flex: 0 0 30px; border: 1px solid rgba(0, 0, 0, .2); border-radius: 50%; color: var(--malha-azul); pointer-events: none; transition: border-color .3s, background .3s; }
+.malha-mais::before, .malha-mais::after { content: ""; position: absolute; top: 50%; left: 50%; width: 10px; height: 1px; background: currentColor; transform: translate(-50%, -50%); transition: transform .25s ease; }
+.malha-mais::after { transform: translate(-50%, -50%) rotate(90deg); }
+.malha-abrivel.is-aberto .malha-mais::after { transform: translate(-50%, -50%) rotate(0); }
+.malha-pilares .malha-mais { position: relative; top: auto; right: auto; order: 2; margin-left: auto; border-color: rgba(233, 238, 241, .28); color: #e9eef1; }
 .malha-pilares li .malha-abre { order: 3; }
 .malha-pilares li b { flex: 1 1 0; min-width: 0; }
-.malha-mais b { font-weight: inherit; }
-.malha-mais__recolher { display: none; }
-.malha-abrivel.is-aberto .malha-mais__mais { display: none; }
-.malha-abrivel.is-aberto .malha-mais__recolher { display: inline; }
 @media (hover: hover) {
-  .malha-abrivel:hover:not(.is-contido) .malha-mais__mais { display: none; }
-  .malha-abrivel:hover:not(.is-contido) .malha-mais__recolher { display: inline; }
+  .malha-fio.malha-abrivel:hover { background: rgba(255, 255, 255, .55); }
+  .malha-abrivel:hover .malha-mais { border-color: rgba(31, 56, 123, .45); }
+  .malha-pilares .malha-abrivel:hover .malha-mais { border-color: rgba(233, 238, 241, .6); }
 }
-.sem-transicao .malha-abre { transition: none; }
-.malha-abrivel.is-aberto .malha-abre { grid-template-rows: 1fr; opacity: 1; }
-@media (hover: hover) { .malha-abrivel:hover:not(.is-contido) .malha-abre { grid-template-rows: 1fr; opacity: 1; } .malha-fio.malha-abrivel:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(31, 56, 123, .12); } }
 .malha-ico { display: inline-flex; width: 2.6rem; height: 2.6rem; padding: .5rem; border-radius: 12px; color: var(--malha-azul); background: rgba(31, 56, 123, .08); --malha-ico-fundo: #f4f7f8; }
 .malha-ico svg { width: 100%; height: 100%; }
 .malha-ico .ico-fundo { fill: var(--malha-ico-fundo); }
@@ -198,9 +197,9 @@ html.malha-reduzir { scroll-behavior: auto; }
 html.malha-reduzir .malha-abre, html.malha-reduzir .malha-abrivel, html.malha-reduzir .malha-hero-aside,
 html.malha-reduzir .malha-hero-dica, html.malha-reduzir .fade-up { transition: none !important; }
 html.malha-reduzir .malha-trama .tr-base { animation: none; opacity: .7; }
-html.malha-reduzir .malha-hero-aside[data-destino]:hover, html.malha-reduzir .malha-fio.malha-abrivel:hover { transform: none; }
+html.malha-reduzir .malha-hero-aside[data-destino]:hover { transform: none; }
 html.malha-reduzir .malha-campo { display: none; }
-html.malha-reduzir .malha-mais { transition: none; }
+html.malha-reduzir .malha-mais, html.malha-reduzir .malha-mais::after { transition: none; }
 
 /* ---- "Para quem": a seção inteira em azul escuro, o painel vira conteúdo dela ---- */
 .malha-secao-escura { background: radial-gradient(120% 90% at 85% 10%, rgba(46, 188, 82, .14), transparent 55%), linear-gradient(140deg, #13254f 0%, #0d1a38 45%, var(--malha-fundo) 100%); color: #e9eef1; }
