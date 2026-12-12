@@ -170,6 +170,9 @@
   .malha-fios, .malha-demos { grid-template-columns: 1fr; }
   .malha-painel { padding: 2rem 1.4rem; }
   .malha-pilares { grid-template-columns: 1fr; }
+  .malha-passos { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 1.1rem; }
+  .malha-passos span { text-align: center; min-width: 13rem; }
+  .malha-passos span + span::before { content: "↓"; left: 50%; top: -.6rem; }
   .demo-numeros { grid-template-columns: repeat(2, 1fr); }
   .malha-alternar { border-radius: 18px; }
 }
