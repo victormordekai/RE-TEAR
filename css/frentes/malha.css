@@ -12,7 +12,7 @@
 
 .malha-eyebrow { display: inline-block; font-size: .72rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--malha-verde); }
 
-/* trama do hero: fios que se cruzam */
+/* trama do hero: fios retos em repouso; onda a cada 10 s e perturbação no cursor (js/malha.js) */
 .malha-hero-aside { position: relative; align-self: center; padding: 2.6rem; border-radius: 28px; background: linear-gradient(140deg, rgba(31, 56, 123, .9), rgba(11, 14, 19, .96)); color: #eef3f5; overflow: hidden; display: flex; flex-direction: column; gap: 1rem; min-height: 320px; justify-content: flex-end; }
 .malha-hero-aside strong { font-size: 1.35rem; font-weight: 500; line-height: 1.35; letter-spacing: -.02em; position: relative; }
 .malha-hero-aside span { font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--malha-elo); position: relative; }

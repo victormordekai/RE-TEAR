@@ -296,96 +296,135 @@
   window.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(fixarAltura, 150); });
 })();
 
-/* Trama do card de abertura: parada, como um tecido. A cada 7 s uma onda de choque
-   atravessa os fios da esquerda para a direita, com uma faixa de energia em gradiente
-   e um tremular que se apaga logo depois da passagem. Só anima com o card visível;
-   prefers-reduced-motion deixa a trama parada. */
+/* Trama do card de abertura. Em repouso os fios ficam retos. A cada 10 s uma onda de
+   choque atravessa a trama da esquerda para a direita, com uma faixa de energia em
+   gradiente; os fios tremulam e voltam retos. Com o mouse ou o dedo sobre o card, a
+   perturbação segue o cursor e a onda periódica espera. Só anima com o card visível;
+   prefers-reduced-motion deixa a trama parada e reta. */
 (() => {
-  const trama = document.querySelector('.malha-hero-aside .malha-trama');
+  const card = document.querySelector('.malha-hero-aside');
+  const trama = card && card.querySelector('.malha-trama');
   if (!trama) return;
   const NS = 'http://www.w3.org/2000/svg';
   const REDUZIR = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const INTERVALO = 7000, DURACAO = 1700, PONTOS = 48;
+  const INTERVALO = 10000, DURACAO = 1700, PONTOS = 56;
   const POS = [0.14, 0.38, 0.62, 0.86];
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('aria-hidden', 'true');
-  svg.innerHTML = '<defs><linearGradient id="tr-energia" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0">'
+  svg.innerHTML = '<defs>'
+    + '<linearGradient id="tr-energia" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0">'
     + '<stop offset="0" stop-color="#2ebc52" stop-opacity="0"/><stop offset=".55" stop-color="#83b4bb" stop-opacity=".55"/>'
-    + '<stop offset=".85" stop-color="#7dffa0" stop-opacity="1"/><stop offset="1" stop-color="#2ebc52" stop-opacity="0"/></linearGradient></defs>';
+    + '<stop offset=".85" stop-color="#7dffa0" stop-opacity="1"/><stop offset="1" stop-color="#2ebc52" stop-opacity="0"/></linearGradient>'
+    + '<radialGradient id="tr-cursor" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1">'
+    + '<stop offset="0" stop-color="#7dffa0" stop-opacity="1"/><stop offset=".45" stop-color="#83b4bb" stop-opacity=".55"/>'
+    + '<stop offset="1" stop-color="#2ebc52" stop-opacity="0"/></radialGradient></defs>';
   trama.appendChild(svg);
   trama.classList.add('is-svg');
-  const grad = svg.querySelector('#tr-energia');
+  const linear = svg.querySelector('#tr-energia');
+  const radial = svg.querySelector('#tr-cursor');
 
-  // Cada fio: vertical (v) ou horizontal (h), posição relativa e uma ondulação própria, fixa.
   const fios = [];
-  POS.forEach((p, i) => {
-    fios.push({ eixo: 'v', p, fase: i * 1.7, curva: 0.6 + (i % 2) * 0.5 });
-    fios.push({ eixo: 'h', p, fase: i * 2.3 + 1, curva: 0.5 + ((i + 1) % 2) * 0.6 });
-  });
+  POS.forEach((p) => { fios.push({ eixo: 'v', p }); fios.push({ eixo: 'h', p }); });
   fios.forEach((f) => {
     f.base = document.createElementNS(NS, 'path');
     f.base.setAttribute('class', `tr-base tr-${f.eixo}`);
     f.onda = document.createElementNS(NS, 'path');
     f.onda.setAttribute('class', 'tr-onda');
-    f.onda.setAttribute('stroke', 'url(#tr-energia)');
     svg.append(f.base, f.onda);
   });
 
   let L = 0, A = 0;
-  // frente = posição x da onda em px; forca = 0..1
-  const desenhar = (frente, forca) => {
-    const sigma = L * 0.16, amp = Math.min(L, A) * 0.035 * forca;
+  const est = { frente: -1e4, forca: 0, cx: 0, cy: 0, cursor: 0, alvoCursor: 0 };
+
+  // Deslocamento de um ponto do fio: soma da onda periódica e da perturbação do cursor.
+  const deslocar = (x, y, eixo, t) => {
+    let d = 0;
+    if (est.forca > 0.001) {
+      const dx = x - est.frente, env = Math.exp(-((dx / (L * 0.16)) ** 2));
+      const amp = Math.min(L, A) * 0.035 * est.forca;
+      d += eixo === 'h' ? amp * env * Math.sin(dx / (L * 0.035))
+        : amp * 0.8 * env * Math.sin(y / (A * 0.06) - dx / (L * 0.05));
+    }
+    if (est.cursor > 0.001) {
+      const dist = Math.hypot(x - est.cx, y - est.cy), raio = Math.min(L, A) * 0.42;
+      const env = Math.exp(-((dist / raio) ** 2));
+      d += Math.min(L, A) * 0.03 * est.cursor * env * Math.sin(dist / (raio * 0.18) - t * 0.009);
+    }
+    return d;
+  };
+
+  const desenhar = (t) => {
     fios.forEach((f) => {
       let d = '';
       for (let k = 0; k <= PONTOS; k += 1) {
-        const t = k / PONTOS;
+        const s = k / PONTOS;
         let x, y;
-        if (f.eixo === 'h') {
-          x = -0.05 * L + t * 1.1 * L;
-          y = f.p * A + Math.sin(t * Math.PI * 2 * f.curva + f.fase) * A * 0.025;
-          const dx = x - frente, env = Math.exp(-((dx / sigma) ** 2));
-          y += amp * env * Math.sin(dx / (L * 0.035));
-        } else {
-          y = -0.05 * A + t * 1.1 * A;
-          x = f.p * L + Math.sin(t * Math.PI * 2 * f.curva + f.fase) * L * 0.012;
-          const dx = x - frente, env = Math.exp(-((dx / sigma) ** 2));
-          x += amp * 0.8 * env * Math.sin(y / (A * 0.06) - dx / (L * 0.05));
-        }
+        if (f.eixo === 'h') { x = -0.05 * L + s * 1.1 * L; y = f.p * A; y += deslocar(x, y, 'h', t); }
+        else { y = -0.05 * A + s * 1.1 * A; x = f.p * L; x += deslocar(x, y, 'v', t); }
         d += `${k ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
       }
       f.base.setAttribute('d', d);
       f.onda.setAttribute('d', d);
     });
-    grad.setAttribute('x1', String(frente - L * 0.45));
-    grad.setAttribute('x2', String(frente + L * 0.08));
-    fios.forEach((f) => { f.onda.style.opacity = String(forca); });
+    const usaCursor = est.cursor >= est.forca;
+    const brilho = Math.max(est.cursor, est.forca);
+    linear.setAttribute('x1', String(est.frente - L * 0.45));
+    linear.setAttribute('x2', String(est.frente + L * 0.08));
+    radial.setAttribute('cx', String(est.cx));
+    radial.setAttribute('cy', String(est.cy));
+    radial.setAttribute('r', String(Math.min(L, A) * 0.6));
+    fios.forEach((f) => {
+      f.onda.setAttribute('stroke', usaCursor ? 'url(#tr-cursor)' : 'url(#tr-energia)');
+      f.onda.style.opacity = String(brilho);
+    });
   };
 
   const medir = () => {
     const r = trama.getBoundingClientRect();
     L = r.width; A = r.height;
     svg.setAttribute('viewBox', `0 0 ${L} ${A}`);
-    desenhar(-L, 0);
+    desenhar(performance.now());
   };
   medir();
   new ResizeObserver(medir).observe(trama);
   if (REDUZIR) return;
 
-  let visivel = false, emOnda = false;
-  const onda = () => {
-    if (!visivel || document.hidden || emOnda) return;
-    emOnda = true;
-    const t0 = performance.now();
-    const passo = (agora) => {
-      const t = Math.min(1, (agora - t0) / DURACAO);
-      const facil = 1 - (1 - t) ** 2;
-      const forca = Math.sin(Math.PI * Math.min(1, t * 1.15));
-      desenhar(-0.2 * L + facil * 1.5 * L, Math.max(0, forca));
-      if (t < 1) requestAnimationFrame(passo);
-      else { desenhar(-L, 0); emOnda = false; }
-    };
-    requestAnimationFrame(passo);
+  let visivel = false, rodando = false, onda0 = null;
+  const quadro = (agora) => {
+    if (onda0 !== null) {
+      const t = Math.min(1, (agora - onda0) / DURACAO);
+      est.frente = -0.2 * L + (1 - (1 - t) ** 2) * 1.5 * L;
+      est.forca = Math.max(0, Math.sin(Math.PI * Math.min(1, t * 1.15)));
+      if (t >= 1) { onda0 = null; est.forca = 0; }
+    }
+    est.cursor += (est.alvoCursor - est.cursor) * 0.08;
+    if (est.alvoCursor === 0 && est.cursor < 0.002) est.cursor = 0;
+    desenhar(agora);
+    if (onda0 !== null || est.cursor > 0 || est.alvoCursor > 0) requestAnimationFrame(quadro);
+    else { rodando = false; desenhar(agora); }
   };
+  const acordar = () => { if (!rodando) { rodando = true; requestAnimationFrame(quadro); } };
+
+  const onda = () => {
+    if (!visivel || document.hidden || onda0 !== null || est.alvoCursor > 0) return;
+    onda0 = performance.now();
+    acordar();
+  };
+
+  const mover = (e) => {
+    const r = trama.getBoundingClientRect();
+    est.cx = e.clientX - r.left; est.cy = e.clientY - r.top;
+    est.alvoCursor = 1;
+    onda0 = null; est.forca = 0;
+    acordar();
+  };
+  const sair = () => { est.alvoCursor = 0; acordar(); };
+  card.addEventListener('pointermove', mover);
+  card.addEventListener('pointerdown', mover);
+  card.addEventListener('pointerleave', sair);
+  card.addEventListener('pointercancel', sair);
+  card.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') sair(); });
+
   new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }, { threshold: 0.2 }).observe(trama);
   setTimeout(() => { onda(); setInterval(onda, INTERVALO); }, 1200);
 })();
