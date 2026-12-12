@@ -30,7 +30,7 @@ PAGINAS = [
     {"html": "frentes/gabardine.html", "url": "/frentes/gabardine.html", "card": "gabardine-og-1200x630.jpg",
      "modelo": "gabardine", "alt": "GABARDINE · Creative-tech R&D aplicada a marcas, operações e experiências digitais."},
     {"html": "frentes/malha.html", "url": "/frentes/malha.html", "card": "malha-og-1200x630.jpg", "modelo": "malha",
-     "alt": "MALHA RETEAR · Do pedido vendido ao pedido entregue. Integração e governança da produção."},
+     "alt": "MALHA RETEAR · Vender é o começo. Entregar é o que sustenta a empresa. Integração e governança da produção."},
     {"html": "frentes/ourela.html", "url": "/frentes/ourela.html", "card": "ourela-frente-og-1200x630.jpg",
      "alt": "OURELA-IA · Sua gestão não para quando você para."},
     {"html": "frentes/ourela_escrito_manual.html", "url": "/frentes/ourela_escrito_manual.html",
@@ -166,26 +166,47 @@ h2{{margin-top:28px;font-size:25px;line-height:1.35;font-weight:700;max-width:60
 {logo_direita()}<div class="url">retear.com.br</div>"""
 
 
+def _malha_lanterna(cx: float = 951, cy: float = 315, raio: float = 300) -> str:
+    """Malha em módulos de 4 fios verticais e 4 horizontais (alusão ao logo), revelada por uma
+    lanterna em gradiente radial e curvada de leve, como a lupa da seção "Para quem" da página."""
+    import math
+    passo, modulo = 22, 4 * 22 + 40
+    pos = lambda total: [m + 20 + k * passo for m in range(-modulo, total + modulo, modulo) for k in range(4)]
+    def lupa(x, y):
+        vx, vy = x - cx, y - cy
+        r = math.hypot(vx, vy) or 1
+        k = 1 + 0.12 * math.exp(-((r / raio) ** 2))
+        return cx + vx * k, cy + vy * k
+    def linha(pontos):
+        return "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in (lupa(*p) for p in pontos))
+    caminhos = [linha([(x, cy - raio + i * 2 * raio / 40) for i in range(41)]) for x in pos(1200) if abs(x - cx) < raio]
+    caminhos += [linha([(cx - raio + i * 2 * raio / 40, y) for i in range(41)]) for y in pos(630) if abs(y - cy) < raio]
+    return (f'<svg class="lanterna" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg"><defs>'
+            f'<radialGradient id="lz" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{raio}">'
+            '<stop offset="0" stop-color="#7dffa0" stop-opacity=".75"/><stop offset=".5" stop-color="#83b4bb" stop-opacity=".35"/>'
+            '<stop offset="1" stop-color="#2ebc52" stop-opacity="0"/></radialGradient>'
+            f'<radialGradient id="lb" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{raio * 0.9}">'
+            '<stop offset="0" stop-color="#2ebc52" stop-opacity=".22"/><stop offset="1" stop-color="#2ebc52" stop-opacity="0"/></radialGradient></defs>'
+            f'<circle cx="{cx}" cy="{cy}" r="{raio}" fill="url(#lb)"/>'
+            f'<path d="{" ".join(caminhos)}" fill="none" stroke="url(#lz)" stroke-width="1.6" stroke-linecap="round"/></svg>')
+
+
 def modelo_malha(p):
-    """Fundo escuro com a trama (urdume e trama) e a logo RETEAR negativa à direita, como o hero da página."""
-    fios_v = "".join(f'<i class="v" style="left:{x}px;animation-delay:0s"></i>' for x in range(640, 1200, 70))
-    fios_h = "".join(f'<i class="h" style="top:{y}px"></i>' for y in range(40, 630, 70))
+    """Fundo escuro; a malha em módulos 4x4 aparece só sob a "lanterna" atrás da logo RETEAR negativa,
+    como na página. Sem a marca pequena no canto: a logo grande respira sozinha."""
     return f"""<style>{BASE}
 body{{color:#fff;background:linear-gradient(135deg,#1f387b 0%,#0b0e13 62%)}}
-.trama{{position:absolute;inset:0;z-index:1}}
-.trama i{{position:absolute;display:block}}
-.trama .v{{top:0;bottom:0;width:2px;background:linear-gradient(180deg,transparent,rgba(131,180,187,.55),transparent)}}
-.trama .h{{left:560px;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(46,188,82,.55),transparent)}}
-.txt{{position:absolute;left:64px;top:128px;width:640px;z-index:3}}
-small{{display:block;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#2ebc52}}
+.lanterna{{position:absolute;inset:0;width:1200px;height:630px;z-index:1}}
+.txt{{position:absolute;left:64px;top:112px;width:620px;z-index:3}}
+small{{display:block;font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:#2ebc52;max-width:560px;line-height:1.5}}
 h1{{margin-top:20px;font-size:92px;line-height:.95;letter-spacing:-.05em;font-weight:500}}
-h2{{margin-top:28px;font-size:27px;line-height:1.3;font-weight:600;max-width:580px}}
+h2{{margin-top:28px;font-size:27px;line-height:1.3;font-weight:600;max-width:560px}}
 p{{margin-top:16px;font-size:19px;color:rgba(233,238,241,.78)}}
-.logo{{opacity:.95}}
+.logo{{opacity:.96}}
 .url{{color:#83b4bb}}
-</style><div class="trama">{fios_v}{fios_h}</div>{marca(True)}<div class="txt"><small>Frente estrutural RETEAR</small>
+</style>{_malha_lanterna()}<div class="txt"><small>Frente estrutural de Sustentação e Integração</small>
 <h1>MALHA<br>RETEAR</h1>
-<h2>Do pedido vendido ao pedido entregue.</h2>
+<h2>Vender é o começo. Entregar é o que sustenta a empresa.</h2>
 <p>Integração e governança da produção.</p></div>
 {logo_direita(True)}<div class="url">retear.com.br/frentes/malha</div>"""
 
