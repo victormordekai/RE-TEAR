@@ -128,7 +128,7 @@
 .demo-botao { align-self: flex-start; font-size: .68rem; font-weight: 700; letter-spacing: .14em; padding: .45rem .9rem; border-radius: 8px; background: var(--malha-azul); color: #fff; }
 .demo-etapas { display: grid; grid-template-columns: repeat(5, 1fr); gap: .6rem; align-items: end; height: 150px; }
 .demo-etapas div { display: flex; flex-direction: column-reverse; align-items: stretch; gap: .4rem; height: 100%; }
-.demo-etapas small { font-size: .66rem; color: #6b7780; text-align: center; }
+.demo-etapas small { font-size: .66rem; color: #6b7780; text-align: center; line-height: 1.2; min-height: 2.4em; } /* reserva 2 linhas: rótulo longo quebra para baixo e as barras ficam na mesma base */
 .demo-etapas i { display: block; height: calc(var(--n) * 12%); border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, var(--malha-verde), #1b8f3e); }
 .demo-etapas div:nth-child(3) i { background: linear-gradient(180deg, #e9a23b, #c97f1a); }
 
