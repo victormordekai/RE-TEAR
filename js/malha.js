@@ -262,3 +262,36 @@
   mudar('sem', false);
   if (!REDUZIR) st.quadro = requestAnimationFrame(laco);
 })();
+
+/* Cards recolhidos (seis fios e pilares de governança): o título fica à vista e o texto
+   abre ao passar o mouse (CSS), ao tocar, clicar ou com Enter/Espaço. O painel azul de
+   governança guarda a altura que tem com tudo aberto, para não mudar de tamanho. */
+(() => {
+  const cards = [...document.querySelectorAll('.malha-abrivel')];
+  if (!cards.length) return;
+  const alternar = (card) => {
+    const aberto = card.classList.toggle('is-aberto');
+    card.setAttribute('aria-expanded', String(aberto));
+  };
+  cards.forEach((card) => {
+    card.addEventListener('click', () => alternar(card));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(card); }
+    });
+  });
+
+  const painel = document.querySelector('.malha-governanca');
+  if (!painel) return;
+  const pilares = [...painel.querySelectorAll('.malha-abrivel')];
+  const fixarAltura = () => {
+    painel.style.minHeight = '';
+    const antes = pilares.map((li) => li.classList.contains('is-aberto'));
+    pilares.forEach((li) => li.classList.add('is-aberto', 'sem-transicao'));
+    painel.style.minHeight = `${painel.getBoundingClientRect().height}px`;
+    pilares.forEach((li, i) => { li.classList.toggle('is-aberto', antes[i]); });
+    requestAnimationFrame(() => pilares.forEach((li) => li.classList.remove('sem-transicao')));
+  };
+  fixarAltura();
+  let espera;
+  window.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(fixarAltura, 150); });
+})();

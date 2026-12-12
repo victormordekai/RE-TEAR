@@ -78,12 +78,13 @@
 .mc-interrogacao { fill: #e07a64; font-size: 13px; font-weight: 700; text-anchor: middle; }
 
 /* ---- os seis fios ---- */
-.malha-fios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-top: 3rem; }
+.malha-fios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-top: 3rem; align-items: start; }
 .malha-fio { display: flex; flex-direction: column; gap: .8rem; padding: 2rem 1.8rem; border-radius: 22px; background: linear-gradient(150deg, rgba(255, 255, 255, .62), rgba(131, 180, 187, .14)); border: 1px solid rgba(255, 255, 255, .5); position: relative; overflow: hidden; }
 .malha-fio::after { content: ""; position: absolute; inset: auto -30% -60% auto; width: 160px; height: 160px; background: repeating-linear-gradient(45deg, rgba(31, 56, 123, .08) 0 2px, transparent 2px 10px), repeating-linear-gradient(-45deg, rgba(46, 188, 82, .08) 0 2px, transparent 2px 10px); border-radius: 50%; }
 .malha-fio__n { font-size: .66rem; font-weight: 700; letter-spacing: .2em; color: var(--malha-azul); }
 .malha-fio h4 { font-size: 1.32rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; margin: 0; }
 .malha-fio p { color: var(--text-soft); line-height: 1.7; margin: 0; font-size: .95rem; }
+.malha-fio { min-height: 15rem; }
 .malha-fio__pe { margin-top: auto; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: #3d6b52; }
 
 /* ---- cards demonstrativos ---- */
@@ -133,6 +134,22 @@
 .malha-pilares b { color: #fff; font-weight: 600; }
 .malha-pilares span { color: rgba(233, 238, 241, .72); font-size: .88rem; line-height: 1.6; }
 
+/* ---- cards recolhidos: abrem com mouse, dedo, clique ou teclado (js/malha.js) ---- */
+.malha-abrivel { cursor: pointer; transition: border-color .3s, box-shadow .3s, transform .3s; }
+.malha-abrivel:focus-visible { outline: 2px solid var(--malha-verde); outline-offset: 3px; }
+.malha-abre { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .45s ease, opacity .35s ease; }
+.malha-abre > div { overflow: hidden; min-height: 0; }
+.sem-transicao .malha-abre { transition: none; }
+.malha-abrivel.is-aberto .malha-abre { grid-template-rows: 1fr; opacity: 1; }
+@media (hover: hover) { .malha-abrivel:hover .malha-abre { grid-template-rows: 1fr; opacity: 1; } .malha-fio.malha-abrivel:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(31, 56, 123, .12); } }
+.malha-ico { display: inline-flex; width: 2.6rem; height: 2.6rem; padding: .5rem; border-radius: 12px; color: var(--malha-azul); background: rgba(31, 56, 123, .08); --malha-ico-fundo: #f4f7f8; }
+.malha-ico svg { width: 100%; height: 100%; }
+.malha-ico .ico-fundo { fill: var(--malha-ico-fundo); }
+.malha-pilares .malha-ico { width: 2.2rem; height: 2.2rem; color: var(--malha-verde); background: rgba(46, 188, 82, .1); --malha-ico-fundo: #10203f; }
+.malha-pilares li.malha-abrivel { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: .8rem; }
+.malha-pilares li .malha-abre { flex-basis: 100%; }
+.malha-pilares li.malha-abrivel:hover, .malha-pilares li.is-aberto { border-color: rgba(46, 188, 82, .45); }
+
 @media (max-width: 1024px) {
   .malha-virada__grade, .malha-painel { grid-template-columns: 1fr; }
   .malha-fios { grid-template-columns: repeat(2, 1fr); }
@@ -146,4 +163,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .malha-trama i { animation: none; }
+  .malha-abre, .malha-abrivel { transition: none; }
 }
