@@ -15,6 +15,12 @@
 /* trama do hero: fios retos em repouso; onda a cada 10 s e perturbação no cursor (js/malha.js) */
 .malha-hero-aside { position: relative; align-self: center; padding: 2.6rem; border-radius: 28px; background: linear-gradient(140deg, rgba(31, 56, 123, .9), rgba(11, 14, 19, .96)); color: #eef3f5; overflow: hidden; display: flex; flex-direction: column; gap: 1rem; min-height: 320px; justify-content: flex-end; }
 .malha-hero-aside strong { font-size: 1.35rem; font-weight: 500; line-height: 1.35; letter-spacing: -.02em; position: relative; }
+.malha-hero-aside[data-destino] { cursor: pointer; transition: transform .4s ease, box-shadow .4s ease; }
+.malha-hero-aside[data-destino]:hover { transform: translateY(-3px); box-shadow: 0 22px 48px rgba(11, 14, 19, .28); }
+.malha-hero-aside[data-destino]:focus-visible { outline: 2px solid var(--malha-verde); outline-offset: 4px; }
+.malha-hero-dica { position: relative; font-style: normal; font-size: .78rem; color: #7dffa0; opacity: .55; transition: opacity .3s, transform .3s; }
+.malha-hero-aside:hover .malha-hero-dica, .malha-hero-aside:focus-visible .malha-hero-dica { opacity: 1; transform: translateX(4px); }
+#virada { scroll-margin-top: 90px; }
 .malha-hero-aside span { font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--malha-elo); position: relative; }
 .malha-trama { position: absolute; inset: 0; opacity: .75; }
 .malha-trama i { position: absolute; }

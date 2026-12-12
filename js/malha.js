@@ -387,6 +387,14 @@
   };
   medir();
   new ResizeObserver(medir).observe(trama);
+  // Clique, toque ou Enter no card leva à simulação "Hoje × Com MALHA RETEAR".
+  const destino = document.querySelector(card.dataset.destino || '');
+  if (destino) {
+    const abrir = () => destino.scrollIntoView({ behavior: REDUZIR ? 'auto' : 'smooth', block: 'start' });
+    card.addEventListener('click', abrir);
+    card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } });
+  }
+
   if (REDUZIR) return;
 
   let visivel = false, rodando = false, onda0 = null;
