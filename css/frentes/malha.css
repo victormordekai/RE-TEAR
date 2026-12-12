@@ -192,12 +192,10 @@ html.malha-reduzir .malha-campo { display: none; }
 .malha-secao-escura { background: radial-gradient(120% 90% at 85% 10%, rgba(46, 188, 82, .14), transparent 55%), linear-gradient(140deg, #13254f 0%, #0d1a38 45%, var(--malha-fundo) 100%); color: #e9eef1; }
 .malha-secao-escura .malha-painel { background: transparent; padding-left: 0; padding-right: 0; }
 
-/* ---- "Para quem": fronteira que vibra e campo deformado no cursor (js/malha.js) ---- */
-.malha-secao-escura { position: relative; overflow: hidden; }
+/* ---- "Para quem": malha oculta revelada pela lanterna e fronteira elástica (js/malha.js) ---- */
+.malha-secao-escura { position: relative; overflow: visible; }
 .malha-secao-escura > .container { position: relative; z-index: 1; }
-.malha-campo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.malha-campo .cp-borda { fill: none; stroke-width: 2; filter: drop-shadow(0 0 4px rgba(46, 188, 82, .55)); }
-.malha-campo .cp-campo { fill: none; stroke-width: 1.4; stroke-linecap: round; opacity: 0; }
+.malha-campo { position: absolute; left: 0; top: -40px; width: 100%; pointer-events: none; z-index: 0; }
 
 /* ---- HUD "REDUZIR MOVIMENTOS" ---- */
 .malha-hud { position: fixed; left: 1rem; bottom: 1rem; z-index: 60; }

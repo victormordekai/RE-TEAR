@@ -484,130 +484,168 @@ window.RETEAR_MOV = (() => {
   setTimeout(() => { onda(); setInterval(onda, INTERVALO); }, 1200);
 })();
 
-/* "Para quem": a seção é uma malha em que o visitante cai.
-   - Fronteira de cima: em repouso, reta. Quando a seção entra na tela ou o cursor/dedo
-     entra nela, a borda vibra com uma onda que corre de um canto ao outro (pontas presas);
-     a vibração some quando o cursor ou o dedo se afasta.
-   - Campo no cursor: quatro fios verticais e quatro diagonais, curvados para o ponto do
-     cursor, em gradiente radial. Quanto mais fundo na seção, mais fraco; perto da seção
-     seguinte, nenhum movimento.
+/* "Para quem": a seção é uma malha viva, com deformação discreta.
+   - Malha oculta: módulos de 4 fios verticais e 4 horizontais (alusão ao logo) cobrem a
+     seção sem aparecer. O cursor é uma lanterna-lupa: revela a malha em gradiente radial
+     e a curva de leve em volta dele. Quanto mais fundo na seção, mais fraca; perto da
+     seção seguinte, nada.
+   - Fronteira de cima: uma corda de pontos com mola, ligados aos vizinhos. Só vibra
+     quando o cursor ou o dedo passa por ela (afunda alguns pixels sob ele e a onda corre
+     de um canto ao outro); se o cursor desce para dentro da seção, ela se acalma e para.
    Com movimento reduzido (sistema ou HUD), nada disso aparece. */
 (() => {
   const secao = document.querySelector('#para-quem');
   if (!secao) return;
-  const NS = 'http://www.w3.org/2000/svg';
   const reduz = () => window.RETEAR_MOV.reduzido();
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('class', 'malha-campo');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.innerHTML = '<defs>'
-    + '<linearGradient id="cp-borda" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0">'
-    + '<stop offset="0" stop-color="#2ebc52" stop-opacity=".15"/><stop offset=".5" stop-color="#7dffa0"/><stop offset="1" stop-color="#2ebc52" stop-opacity=".15"/></linearGradient>'
-    + '<radialGradient id="cp-campo" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1">'
-    + '<stop offset="0" stop-color="#7dffa0" stop-opacity=".95"/><stop offset=".5" stop-color="#83b4bb" stop-opacity=".45"/>'
-    + '<stop offset="1" stop-color="#2ebc52" stop-opacity="0"/></radialGradient></defs>'
-    + '<path class="cp-borda" stroke="url(#cp-borda)"/><g class="cp-campo" stroke="url(#cp-campo)"></g>';
-  secao.prepend(svg);
-  const borda = svg.querySelector('.cp-borda');
-  const gBorda = svg.querySelector('#cp-borda');
-  const gCampo = svg.querySelector('#cp-campo');
-  const grupo = svg.querySelector('.cp-campo');
-  const linhas = Array.from({ length: 8 }, () => {
-    const p = document.createElementNS(NS, 'path');
-    grupo.appendChild(p);
-    return p;
-  });
+  const SOBRA = 40;                 // a tela de desenho sobe 40 px para a borda poder oscilar
+  const tela = document.createElement('canvas');
+  tela.className = 'malha-campo';
+  tela.setAttribute('aria-hidden', 'true');
+  secao.prepend(tela);
+  const ctx = tela.getContext('2d');
+  if (!ctx) return;
 
-  let L = 0, A = 0;
-  const est = { pulso: 0, presenca: 0, alvo: 0, x: 0, y: 0, cx: 0, cy: 0 };
+  // Malha: módulos de 4 fios com passo P, separados por um vão (o "#" do logo diluído).
+  const P = 22, MODULO = 4 * P + 40;
+  const posicoes = (total) => {
+    const v = [];
+    for (let m = -MODULO; m < total + MODULO; m += MODULO) for (let k = 0; k < 4; k += 1) v.push(m + 20 + k * P);
+    return v;
+  };
+
+  let L = 0, A = 0, dpr = 1, xs = [], ys = [], corFundoAcima = '#e6e6e6';
+  const borda = { n: 0, y: [], v: [], passo: 24 };
+  const cur = { x: -999, y: -999, cx: -999, cy: -999, pres: 0, alvo: 0 };
+
   const medir = () => {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
     L = secao.clientWidth; A = secao.clientHeight;
-    svg.setAttribute('viewBox', `0 0 ${L} ${A}`);
-    gBorda.setAttribute('x2', String(L));
+    tela.width = Math.round(L * dpr); tela.height = Math.round((A + SOBRA) * dpr);
+    tela.style.height = `${A + SOBRA}px`;
+    xs = posicoes(L); ys = posicoes(A);
+    borda.n = Math.max(12, Math.round(L / borda.passo));
+    borda.y = new Array(borda.n + 1).fill(0); borda.v = new Array(borda.n + 1).fill(0);
+    const ant = secao.previousElementSibling;
+    const bg = ant && getComputedStyle(ant).backgroundColor;
+    corFundoAcima = bg && bg !== 'rgba(0, 0, 0, 0)' ? bg : getComputedStyle(document.body).backgroundColor;
     desenhar(performance.now());
   };
-  // 1 na borda de cima, 0 a 90% da altura: a malha "afunda" e para.
-  const fundo = (y) => Math.max(0, Math.min(1, 1 - y / (A * 0.9))) ** 1.4;
+  const fundo = (y) => Math.max(0, Math.min(1, 1 - y / (A * 0.85))) ** 1.5;
+
+  // Física da borda: mola de volta ao reto + acoplamento aos vizinhos + amortecimento.
+  // O cursor perto da linha a afunda até 16 px sob ele. Energia ~0 => para.
+  const fisica = () => {
+    const { y, v, n } = borda;
+    const perto = cur.alvo > 0 && cur.y > -30 && cur.y < 70;
+    let energia = 0;
+    for (let i = 1; i < n; i += 1) {
+      const x = (i / n) * L;
+      let a = -0.012 * y[i] + 0.22 * (y[i - 1] + y[i + 1] - 2 * y[i]) - 0.06 * v[i];
+      if (perto) {
+        const dx = Math.abs(x - cur.x);
+        if (dx < 110) {
+          const alvo = Math.min(16, Math.max(0, cur.y + 30) * 0.25) * (1 - dx / 110);
+          a += (alvo - y[i]) * 0.05;
+        }
+      }
+      v[i] += a;
+      energia += Math.abs(v[i]) + Math.abs(y[i]) * 0.02;
+    }
+    for (let i = 1; i < n; i += 1) y[i] += v[i];
+    return energia;
+  };
 
   function desenhar(t) {
-    const energia = Math.max(est.pulso, est.presenca * fundo(est.cy) * 0.9);
-    let d = '';
-    const N = 90;
-    for (let k = 0; k <= N; k += 1) {
-      const s = k / N, x = s * L;
-      const preso = Math.sin(Math.PI * s);
-      const y = 1.5 + energia * 18 * preso * Math.sin(s * Math.PI * 6 - t * 0.012);
-      d += `${k ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
-    }
-    borda.setAttribute('d', d);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, L, A + SOBRA);
+    ctx.translate(0, SOBRA);
 
-    const forca = est.presenca * fundo(est.cy);
-    grupo.style.opacity = String(forca);
-    if (forca < 0.003) return;
-    const R = Math.min(170, L * 0.22), gap = R * 0.36, cx = est.cx, cy = est.cy;
-    gCampo.setAttribute('cx', String(cx)); gCampo.setAttribute('cy', String(cy)); gCampo.setAttribute('r', String(R * 1.15));
-    const ponto = (px, py) => {
-      const vx = px - cx, vy = py - cy, r = Math.hypot(vx, vy) || 1;
-      const env = Math.exp(-((r / R) ** 2));
-      const puxa = 1 - 0.32 * forca * env;
-      const vib = 3 * forca * env * Math.sin(r / 16 - t * 0.008);
-      return [cx + vx * puxa + (vx / r) * vib, cy + vy * puxa + (vy / r) * vib];
-    };
-    const dirs = [[0, 1], [Math.SQRT1_2, Math.SQRT1_2]];
-    let i = 0;
-    dirs.forEach(([ux, uy]) => {
-      const nx = -uy, ny = ux;
-      [-1.5, -0.5, 0.5, 1.5].forEach((o) => {
-        let dl = '';
-        for (let k = 0; k <= 40; k += 1) {
-          const s = (k / 40 - 0.5) * 2.6 * R;
-          const [px, py] = ponto(cx + nx * o * gap + ux * s, cy + ny * o * gap + uy * s);
-          dl += `${k ? 'L' : 'M'}${px.toFixed(1)} ${py.toFixed(1)}`;
+    // 1) lanterna-lupa sobre a malha oculta
+    const forca = cur.pres * fundo(cur.cy);
+    if (forca > 0.003) {
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, L, A); ctx.clip();   // a malha não sobe na seção de cima
+      const R = Math.min(190, Math.max(120, L * 0.16)), cx = cur.cx, cy = cur.cy;
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+      g.addColorStop(0, `rgba(125, 255, 160, ${0.85 * forca})`);
+      g.addColorStop(0.5, `rgba(131, 180, 187, ${0.4 * forca})`);
+      g.addColorStop(1, 'rgba(46, 188, 82, 0)');
+      ctx.strokeStyle = g; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
+      const lupa = (px, py) => {
+        const vx = px - cx, vy = py - cy, r = Math.hypot(vx, vy) || 1;
+        const env = Math.exp(-((r / R) ** 2));
+        const k = 1 + 0.14 * forca * env + (1.5 * forca * env * Math.sin(r / 14 - t * 0.006)) / r;
+        return [cx + vx * k, cy + vy * k];
+      };
+      ctx.beginPath();
+      xs.forEach((x0) => {
+        if (Math.abs(x0 - cx) > R) return;
+        for (let k = 0; k <= 32; k += 1) {
+          const [px, py] = lupa(x0, cy - R + (k / 32) * 2 * R);
+          if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py);
         }
-        linhas[i].setAttribute('d', dl);
-        i += 1;
       });
-    });
+      ys.forEach((y0) => {
+        if (Math.abs(y0 - cy) > R) return;
+        for (let k = 0; k <= 32; k += 1) {
+          const [px, py] = lupa(cx - R + (k / 32) * 2 * R, y0);
+          if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+        }
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2) fronteira: a cor da seção de cima "afunda" junto com a linha
+    const { y, n } = borda;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    for (let i = 0; i <= n; i += 1) ctx.lineTo((i / n) * L, Math.max(0, y[i]));
+    ctx.lineTo(L, 0); ctx.closePath();
+    ctx.fillStyle = corFundoAcima; ctx.fill();
+    ctx.beginPath();
+    for (let i = 0; i <= n; i += 1) { const px = (i / n) * L; if (i) ctx.lineTo(px, y[i]); else ctx.moveTo(px, y[i]); }
+    const lg = ctx.createLinearGradient(0, 0, L, 0);
+    lg.addColorStop(0, 'rgba(46, 188, 82, .2)'); lg.addColorStop(0.5, 'rgba(125, 255, 160, .95)'); lg.addColorStop(1, 'rgba(46, 188, 82, .2)');
+    ctx.strokeStyle = lg; ctx.lineWidth = 2; ctx.stroke();
   }
 
   let rodando = false;
   const quadro = (t) => {
-    est.pulso *= 0.982;
-    if (est.pulso < 0.01) est.pulso = 0;
-    est.presenca += (est.alvo - est.presenca) * 0.07;
-    if (est.alvo === 0 && est.presenca < 0.004) est.presenca = 0;
-    est.cx += (est.x - est.cx) * 0.18; est.cy += (est.y - est.cy) * 0.18;
+    cur.pres += (cur.alvo - cur.pres) * 0.08;
+    if (cur.alvo === 0 && cur.pres < 0.004) cur.pres = 0;
+    cur.cx += (cur.x - cur.cx) * 0.2; cur.cy += (cur.y - cur.cy) * 0.2;
+    const energia = fisica();
     desenhar(t);
-    if (est.pulso > 0 || est.presenca > 0 || est.alvo > 0) requestAnimationFrame(quadro);
-    else { rodando = false; desenhar(t); }
+    if (cur.pres > 0 || cur.alvo > 0 || energia > 0.05) requestAnimationFrame(quadro);
+    else { borda.y.fill(0); borda.v.fill(0); desenhar(t); rodando = false; }
   };
   const acordar = () => { if (!rodando && !reduz()) { rodando = true; requestAnimationFrame(quadro); } };
 
   const mover = (e) => {
     if (reduz()) return;
     const r = secao.getBoundingClientRect();
-    est.x = e.clientX - r.left; est.y = e.clientY - r.top;
-    if (est.alvo === 0) { est.cx = est.x; est.cy = est.y; est.pulso = Math.max(est.pulso, 0.8 * fundo(est.y)); }
-    est.alvo = 1;
+    cur.x = e.clientX - r.left; cur.y = e.clientY - r.top;
+    if (cur.alvo === 0) { cur.cx = cur.x; cur.cy = cur.y; }
+    cur.alvo = 1;
     acordar();
   };
-  const sair = () => { est.alvo = 0; acordar(); };
-  secao.addEventListener('pointermove', mover);
+  const sair = () => { cur.alvo = 0; acordar(); };
+  // A borda fica nos 30 px acima da seção também: escuta no documento e filtra pela faixa.
+  document.addEventListener('pointermove', (e) => {
+    const r = secao.getBoundingClientRect();
+    const dentro = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top - 30 && e.clientY <= r.bottom;
+    if (dentro) mover(e); else if (cur.alvo) sair();
+  }, { passive: true });
   secao.addEventListener('pointerdown', mover);
-  secao.addEventListener('pointerleave', sair);
-  secao.addEventListener('pointercancel', sair);
+  ['pointerleave', 'pointercancel'].forEach((ev) => secao.addEventListener(ev, (e) => {
+    const r = secao.getBoundingClientRect();
+    if (e.type === 'pointercancel' || e.clientY > r.top) sair();
+  }));
   secao.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') sair(); });
-
-  // Cair na malha: ao entrar na tela, um pulso na borda.
-  let dentro = false;
-  new IntersectionObserver(([e]) => {
-    if (e.isIntersecting && !dentro && !reduz()) { est.pulso = 1; acordar(); }
-    dentro = e.isIntersecting;
-  }, { threshold: 0.15 }).observe(secao);
 
   window.RETEAR_MOV.ouvir((r) => {
     if (!r) return;
-    est.pulso = 0; est.presenca = 0; est.alvo = 0;
+    cur.pres = 0; cur.alvo = 0; borda.y.fill(0); borda.v.fill(0);
     desenhar(0);
   });
   medir();
