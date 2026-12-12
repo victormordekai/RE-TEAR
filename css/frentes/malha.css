@@ -151,6 +151,13 @@
 .malha-abrivel:focus-visible { outline: 2px solid var(--malha-verde); outline-offset: 3px; }
 .malha-abre { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .45s ease, opacity .35s ease; }
 .malha-abre > div { overflow: hidden; min-height: 0; }
+.malha-abrivel { position: relative; }
+.malha-mais { position: absolute; top: 1.1rem; right: 1.2rem; font-size: .6rem; font-weight: 600; letter-spacing: .18em; color: var(--malha-azul); opacity: .38; transition: opacity .3s; pointer-events: none; }
+.malha-pilares .malha-mais { position: static; order: 2; margin-left: auto; padding-left: .6rem; font-size: .55rem; color: #e9eef1; opacity: .32; white-space: nowrap; }
+.malha-pilares li .malha-abre { order: 3; }
+.malha-pilares li b { flex: 1 1 0; min-width: 0; }
+.malha-abrivel.is-aberto .malha-mais { opacity: 0; }
+@media (hover: hover) { .malha-abrivel:hover .malha-mais { opacity: 0; } }
 .sem-transicao .malha-abre { transition: none; }
 .malha-abrivel.is-aberto .malha-abre { grid-template-rows: 1fr; opacity: 1; }
 @media (hover: hover) { .malha-abrivel:hover .malha-abre { grid-template-rows: 1fr; opacity: 1; } .malha-fio.malha-abrivel:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(31, 56, 123, .12); } }
@@ -187,6 +194,7 @@ html.malha-reduzir .malha-hero-dica, html.malha-reduzir .fade-up { transition: n
 html.malha-reduzir .malha-trama .tr-base { animation: none; opacity: .7; }
 html.malha-reduzir .malha-hero-aside[data-destino]:hover, html.malha-reduzir .malha-fio.malha-abrivel:hover { transform: none; }
 html.malha-reduzir .malha-campo { display: none; }
+html.malha-reduzir .malha-mais { transition: none; }
 
 /* ---- "Para quem": a seção inteira em azul escuro, o painel vira conteúdo dela ---- */
 .malha-secao-escura { background: radial-gradient(120% 90% at 85% 10%, rgba(46, 188, 82, .14), transparent 55%), linear-gradient(140deg, #13254f 0%, #0d1a38 45%, var(--malha-fundo) 100%); color: #e9eef1; }

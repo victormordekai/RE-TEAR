@@ -308,6 +308,12 @@ window.RETEAR_MOV = (() => {
     card.setAttribute('aria-expanded', String(aberto));
   };
   cards.forEach((card) => {
+    // Gatilho discreto: "MAIS +" em baixo contraste; some quando o card está aberto.
+    const mais = document.createElement('span');
+    mais.className = 'malha-mais';
+    mais.setAttribute('aria-hidden', 'true');
+    mais.textContent = 'MAIS +';
+    card.appendChild(mais);
     card.addEventListener('click', () => alternar(card));
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(card); }
