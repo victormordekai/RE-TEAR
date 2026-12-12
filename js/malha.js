@@ -303,17 +303,23 @@ window.RETEAR_MOV = (() => {
 (() => {
   const cards = [...document.querySelectorAll('.malha-abrivel')];
   if (!cards.length) return;
+  // Com mouse, o card também abre ao passar por cima. "is-contido" segura fechado um card
+  // recolhido pelo clique até o mouse sair, para RECOLHER valer mesmo com o mouse em cima.
+  const PASSA = window.matchMedia('(hover: hover)');
   const alternar = (card) => {
-    const aberto = card.classList.toggle('is-aberto');
-    card.setAttribute('aria-expanded', String(aberto));
+    const visivel = card.classList.contains('is-aberto') || (PASSA.matches && card.matches(':hover') && !card.classList.contains('is-contido'));
+    card.classList.toggle('is-aberto', !visivel);
+    card.classList.toggle('is-contido', visivel);
+    card.setAttribute('aria-expanded', String(!visivel));
   };
   cards.forEach((card) => {
     // Gatilho discreto: "MAIS +" em baixo contraste; some quando o card está aberto.
     const mais = document.createElement('span');
     mais.className = 'malha-mais';
     mais.setAttribute('aria-hidden', 'true');
-    mais.textContent = 'MAIS +';
+    mais.innerHTML = '<b class="malha-mais__mais">MAIS +</b><b class="malha-mais__recolher">RECOLHER ^</b>';
     card.appendChild(mais);
+    card.addEventListener('mouseleave', () => card.classList.remove('is-contido'));
     card.addEventListener('click', () => alternar(card));
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(card); }
