@@ -317,7 +317,12 @@
     + '<stop offset=".85" stop-color="#7dffa0" stop-opacity="1"/><stop offset="1" stop-color="#2ebc52" stop-opacity="0"/></linearGradient>'
     + '<radialGradient id="tr-cursor" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1">'
     + '<stop offset="0" stop-color="#7dffa0" stop-opacity="1"/><stop offset=".45" stop-color="#83b4bb" stop-opacity=".55"/>'
-    + '<stop offset="1" stop-color="#2ebc52" stop-opacity="0"/></radialGradient></defs>';
+    + '<stop offset="1" stop-color="#2ebc52" stop-opacity="0"/></radialGradient>'
+    // fios com as pontas esmaecidas, como na versão inicial (userSpaceOnUse: linha reta não tem altura)
+    + '<linearGradient id="tr-fio-v" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0" stop-color="#83b4bb" stop-opacity="0"/><stop offset=".5" stop-color="#83b4bb"/><stop offset="1" stop-color="#83b4bb" stop-opacity="0"/></linearGradient>'
+    + '<linearGradient id="tr-fio-h" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0">'
+    + '<stop offset="0" stop-color="#2ebc52" stop-opacity="0"/><stop offset=".5" stop-color="#2ebc52"/><stop offset="1" stop-color="#2ebc52" stop-opacity="0"/></linearGradient></defs>';
   trama.appendChild(svg);
   trama.classList.add('is-svg');
   const linear = svg.querySelector('#tr-energia');
@@ -325,9 +330,11 @@
 
   const fios = [];
   POS.forEach((p) => { fios.push({ eixo: 'v', p }); fios.push({ eixo: 'h', p }); });
-  fios.forEach((f) => {
+  fios.forEach((f, i) => {
     f.base = document.createElementNS(NS, 'path');
     f.base.setAttribute('class', `tr-base tr-${f.eixo}`);
+    f.base.setAttribute('stroke', `url(#tr-fio-${f.eixo})`);
+    f.base.style.animationDelay = `${-i * 0.8}s`;
     f.onda = document.createElementNS(NS, 'path');
     f.onda.setAttribute('class', 'tr-onda');
     svg.append(f.base, f.onda);
@@ -383,6 +390,8 @@
     const r = trama.getBoundingClientRect();
     L = r.width; A = r.height;
     svg.setAttribute('viewBox', `0 0 ${L} ${A}`);
+    svg.querySelector('#tr-fio-v').setAttribute('y2', String(A));
+    svg.querySelector('#tr-fio-h').setAttribute('x2', String(L));
     desenhar(performance.now());
   };
   medir();
