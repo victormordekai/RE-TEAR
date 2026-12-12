@@ -669,4 +669,8 @@ window.RETEAR_MOV = (() => {
   caixa.addEventListener('change', () => window.RETEAR_MOV.definir(caixa.checked));
   window.RETEAR_MOV.ouvir(sincronizar);
   sincronizar();
+  // Família de HUDs: some junto quando o HUD de destaques é fechado; volta ao recarregar.
+  // A escolha de reduzir movimentos continua valendo.
+  window.addEventListener('retear:fechar-huds', () => hud.remove());
+  if (window.__retearHudsFechados) hud.remove();
 })();

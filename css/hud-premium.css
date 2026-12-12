@@ -143,7 +143,40 @@
 @keyframes hudOrbitalExit { to { opacity:0; transform:translateY(25px) scale(.88); } }
 @keyframes hudOrbitalContent { from { opacity:.25; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
 
+/* HUD recolhido: símbolo RETEAR num círculo pequeno; ao clicar, cresce até o orbital. */
+.hud-premium.is-mini { width:64px; height:64px; }
+.hud-premium.is-mini > :not(.hud-premium__mini) { display:none !important; }
+.hud-premium:not(.is-mini) .hud-premium__mini { display:none; }
+.hud-premium__mini {
+  position:absolute; inset:0; padding:0; border-radius:50%; display:grid; place-items:center;
+  pointer-events:auto; cursor:pointer; color:#fff;
+  background: radial-gradient(circle at 30% 15%, rgba(131,180,187,.3), transparent 55%), linear-gradient(135deg, rgba(45,52,104,.97), rgba(31,97,84,.95));
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow: 0 0 40px rgba(31,97,84,.25), 0 14px 34px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.14);
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+.hud-premium__mini:hover { transform: scale(1.07); box-shadow: 0 0 55px rgba(31,97,84,.35), 0 18px 40px rgba(0,0,0,.32); }
+.hud-premium__mini:focus-visible { outline:2px solid #83B4BB; outline-offset:3px; }
+.hud-premium__mini img { width:30px; height:auto; filter: brightness(0) invert(1); opacity:.92; }
+.hud-premium__mini-pulso { position:absolute; top:9px; right:10px; width:8px; height:8px; border-radius:50%; background:var(--hud-aqua); box-shadow:0 0 10px rgba(131,180,187,.9); }
+/* Parado; de tempos em tempos "toca": uma vibração curta, como um aviso chegando. */
+.hud-premium.is-mini .hud-premium__mini { animation: hudTocar 11s ease-in-out 3s infinite; }
+.hud-premium.is-mini .hud-premium__mini:hover { animation-play-state: paused; }
+@keyframes hudTocar {
+  0%, 86%, 100% { transform: rotate(0) translateX(0); }
+  87% { transform: rotate(-11deg) translateX(-1px); } 88% { transform: rotate(10deg) translateX(1px); }
+  89% { transform: rotate(-9deg); } 90% { transform: rotate(8deg); }
+  91% { transform: rotate(-6deg); } 92% { transform: rotate(5deg); }
+  93% { transform: rotate(-3deg); } 94% { transform: rotate(0); }
+  95% { transform: rotate(-10deg); } 96% { transform: rotate(9deg); } 97% { transform: rotate(-4deg); } 98% { transform: rotate(0); }
+}
+html.malha-reduzir .hud-premium, html.malha-reduzir .hud-premium * { animation: none !important; transition: none !important; }
+.hud-premium.is-ready.is-abrindo { transform-origin: 100% 100%; animation: hudCrescer .6s cubic-bezier(.2,.8,.25,1) both; }
+@keyframes hudCrescer { from { opacity:.6; transform: scale(.16); } to { opacity:1; transform: scale(1); } }
+
 @media (max-width:600px) {
+  .hud-premium.is-mini { width:56px; height:56px; }
+  .hud-premium__mini img { width:26px; }
   .hud-premium { width:320px; height:320px; right:8px; bottom:12px; }
   .hud-premium__card { width:220px; height:220px; padding:20px 19px 16px; }
   .hud-premium__satellite { width:58px; height:58px; }

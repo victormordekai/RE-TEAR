@@ -1,8 +1,10 @@
 /* =====================================================
    RETEAR — HUD ORBITAL PREMIUM GLOBAL
    Um único componente compartilhado por todas as páginas.
-   Reabre a cada navegação/abertura; o fechamento vale apenas
-   para a visualização atual e não é persistido em storage.
+   Nasce recolhido num HUD pequeno (símbolo RETEAR); ao clicar, cresce até o
+   HUD orbital completo. Fechar (×) apaga toda a família de HUDs da página
+   (evento "retear:fechar-huds"); eles só voltam ao recarregar. Nada é
+   guardado em storage.
 ===================================================== */
 (function () {
   'use strict';
@@ -11,6 +13,7 @@
   const siteRoot = new URL('../', scriptUrl);
   const assetBase = new URL('assets/icon/', siteRoot).href;
   const indexUrl = new URL('index.html', siteRoot).href;
+  const symbolUrl = new URL('assets/logo/RETEAR_simbolo.svg', siteRoot).href;
   const ROTATION_MS = 7000;
   const ICONS = ['brain', 'chart-pie', 'dashboard', 'guard', 'kpi', 'puzzle', 'strategy', 'target', 'tree'];
   const SATELLITE_INTERVALS = [4700, 6300, 7900];
@@ -104,8 +107,20 @@
   }
 
   function init() {
-    if (!document.body) return;
+    if (!document.body || window.__retearHudsFechados) return;
     const hud = createMarkup();
+    // HUD recolhido: o visitante abre quando quiser.
+    let mini = hud.querySelector('.hud-premium__mini');
+    if (!mini) {
+      mini = document.createElement('button');
+      mini.type = 'button';
+      mini.className = 'hud-premium__mini';
+      mini.setAttribute('aria-label', 'Abrir destaques do ecossistema RETEAR');
+      mini.innerHTML = `<img src="${symbolUrl}" alt=""><span class="hud-premium__mini-pulso" aria-hidden="true"></span>`;
+      hud.appendChild(mini);
+    }
+    if (hud.dataset.initialized !== 'true') hud.classList.add('is-mini');
+    mini.setAttribute('aria-expanded', String(!hud.classList.contains('is-mini')));
     if (hud.dataset.initialized === 'true' || hud.dataset.initializing === 'true') return;
     hud.dataset.initializing = 'true';
     hud.dataset.assetBase = assetBase;
@@ -226,7 +241,7 @@
     }
     function startRotation() {
       stopRotation();
-      if (items.length < 2 || paused || reduceMotion || document.hidden) return;
+      if (items.length < 2 || paused || reduceMotion || document.hidden || hud.classList.contains('is-mini')) return;
       rotation = window.setInterval(() => render(current + 1), ROTATION_MS);
     }
 
@@ -243,12 +258,31 @@
       hud.dataset.initialized = 'true';
     }
 
-    elements.close.addEventListener('click', (event) => {
-      event.preventDefault(); event.stopPropagation();
+    mini.addEventListener('click', (event) => {
+      event.preventDefault();
+      hud.classList.remove('is-mini');
+      mini.setAttribute('aria-expanded', 'true');
+      if (!reduceMotion) {
+        hud.classList.add('is-abrindo');
+        window.setTimeout(() => hud.classList.remove('is-abrindo'), 650);
+      }
+      startRotation();
+      elements.close.focus({ preventScroll: true });
+    });
+
+    const fechar = () => {
+      if (!hud.isConnected) return;
       stopRotation();
       satelliteTimers.forEach((timer) => { window.clearTimeout(timer); window.clearInterval(timer); });
       hud.classList.add('is-closing');
       window.setTimeout(() => hud.remove(), 380);
+    };
+    window.addEventListener('retear:fechar-huds', fechar);
+    elements.close.addEventListener('click', (event) => {
+      event.preventDefault(); event.stopPropagation();
+      // Fechar este HUD apaga toda a família de HUDs da página até recarregar.
+      window.__retearHudsFechados = true;
+      window.dispatchEvent(new CustomEvent('retear:fechar-huds'));
     });
     hud.addEventListener('mouseenter', () => { paused = true; stopRotation(); });
     hud.addEventListener('mouseleave', () => { paused = false; startRotation(); });
@@ -291,6 +325,6 @@
 
   // O BFCache pode restaurar uma página cujo HUD foi fechado; reconstitui-o ao retornar.
   window.addEventListener('pageshow', () => {
-    if (!document.getElementById('hudPremium')) init();
+    if (!document.getElementById('hudPremium') && !window.__retearHudsFechados) init();
   });
 })();

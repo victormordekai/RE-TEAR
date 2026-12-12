@@ -137,6 +137,9 @@
     openBtn.addEventListener('click', open);
     panel.querySelector('.ffh__head button').addEventListener('click', close);
     panel.addEventListener('click', function (e) { if (e.target === panel) close(); });
+    // Família de HUDs: o convite some quando o HUD de destaques é fechado (volta ao recarregar).
+    window.addEventListener('retear:fechar-huds', function () { if (!panel.classList.contains('is-open')) panel.remove(); wrap.remove(); });
+    if (window.__retearHudsFechados) wrap.remove();
     wrap.querySelector('.ffh__x').addEventListener('click', function () {
       store(false, 'closed');
       wrap.remove();
