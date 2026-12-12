@@ -165,3 +165,7 @@
   .malha-trama i { animation: none; }
   .malha-abre, .malha-abrivel { transition: none; }
 }
+
+/* ---- "Para quem": a seção inteira em azul escuro, o painel vira conteúdo dela ---- */
+.malha-secao-escura { background: radial-gradient(120% 90% at 85% 10%, rgba(46, 188, 82, .14), transparent 55%), linear-gradient(140deg, #13254f 0%, #0d1a38 45%, var(--malha-fundo) 100%); color: #e9eef1; }
+.malha-secao-escura .malha-painel { background: transparent; padding-left: 0; padding-right: 0; }
