@@ -295,3 +295,97 @@
   let espera;
   window.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(fixarAltura, 150); });
 })();
+
+/* Trama do card de abertura: parada, como um tecido. A cada 7 s uma onda de choque
+   atravessa os fios da esquerda para a direita, com uma faixa de energia em gradiente
+   e um tremular que se apaga logo depois da passagem. Só anima com o card visível;
+   prefers-reduced-motion deixa a trama parada. */
+(() => {
+  const trama = document.querySelector('.malha-hero-aside .malha-trama');
+  if (!trama) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const REDUZIR = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const INTERVALO = 7000, DURACAO = 1700, PONTOS = 48;
+  const POS = [0.14, 0.38, 0.62, 0.86];
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = '<defs><linearGradient id="tr-energia" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0">'
+    + '<stop offset="0" stop-color="#2ebc52" stop-opacity="0"/><stop offset=".55" stop-color="#83b4bb" stop-opacity=".55"/>'
+    + '<stop offset=".85" stop-color="#7dffa0" stop-opacity="1"/><stop offset="1" stop-color="#2ebc52" stop-opacity="0"/></linearGradient></defs>';
+  trama.appendChild(svg);
+  trama.classList.add('is-svg');
+  const grad = svg.querySelector('#tr-energia');
+
+  // Cada fio: vertical (v) ou horizontal (h), posição relativa e uma ondulação própria, fixa.
+  const fios = [];
+  POS.forEach((p, i) => {
+    fios.push({ eixo: 'v', p, fase: i * 1.7, curva: 0.6 + (i % 2) * 0.5 });
+    fios.push({ eixo: 'h', p, fase: i * 2.3 + 1, curva: 0.5 + ((i + 1) % 2) * 0.6 });
+  });
+  fios.forEach((f) => {
+    f.base = document.createElementNS(NS, 'path');
+    f.base.setAttribute('class', `tr-base tr-${f.eixo}`);
+    f.onda = document.createElementNS(NS, 'path');
+    f.onda.setAttribute('class', 'tr-onda');
+    f.onda.setAttribute('stroke', 'url(#tr-energia)');
+    svg.append(f.base, f.onda);
+  });
+
+  let L = 0, A = 0;
+  // frente = posição x da onda em px; forca = 0..1
+  const desenhar = (frente, forca) => {
+    const sigma = L * 0.16, amp = Math.min(L, A) * 0.035 * forca;
+    fios.forEach((f) => {
+      let d = '';
+      for (let k = 0; k <= PONTOS; k += 1) {
+        const t = k / PONTOS;
+        let x, y;
+        if (f.eixo === 'h') {
+          x = -0.05 * L + t * 1.1 * L;
+          y = f.p * A + Math.sin(t * Math.PI * 2 * f.curva + f.fase) * A * 0.025;
+          const dx = x - frente, env = Math.exp(-((dx / sigma) ** 2));
+          y += amp * env * Math.sin(dx / (L * 0.035));
+        } else {
+          y = -0.05 * A + t * 1.1 * A;
+          x = f.p * L + Math.sin(t * Math.PI * 2 * f.curva + f.fase) * L * 0.012;
+          const dx = x - frente, env = Math.exp(-((dx / sigma) ** 2));
+          x += amp * 0.8 * env * Math.sin(y / (A * 0.06) - dx / (L * 0.05));
+        }
+        d += `${k ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
+      }
+      f.base.setAttribute('d', d);
+      f.onda.setAttribute('d', d);
+    });
+    grad.setAttribute('x1', String(frente - L * 0.45));
+    grad.setAttribute('x2', String(frente + L * 0.08));
+    fios.forEach((f) => { f.onda.style.opacity = String(forca); });
+  };
+
+  const medir = () => {
+    const r = trama.getBoundingClientRect();
+    L = r.width; A = r.height;
+    svg.setAttribute('viewBox', `0 0 ${L} ${A}`);
+    desenhar(-L, 0);
+  };
+  medir();
+  new ResizeObserver(medir).observe(trama);
+  if (REDUZIR) return;
+
+  let visivel = false, emOnda = false;
+  const onda = () => {
+    if (!visivel || document.hidden || emOnda) return;
+    emOnda = true;
+    const t0 = performance.now();
+    const passo = (agora) => {
+      const t = Math.min(1, (agora - t0) / DURACAO);
+      const facil = 1 - (1 - t) ** 2;
+      const forca = Math.sin(Math.PI * Math.min(1, t * 1.15));
+      desenhar(-0.2 * L + facil * 1.5 * L, Math.max(0, forca));
+      if (t < 1) requestAnimationFrame(passo);
+      else { desenhar(-L, 0); emOnda = false; }
+    };
+    requestAnimationFrame(passo);
+  };
+  new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }, { threshold: 0.2 }).observe(trama);
+  setTimeout(() => { onda(); setInterval(onda, INTERVALO); }, 1200);
+})();
