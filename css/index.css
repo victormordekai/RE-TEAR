@@ -1,0 +1,205 @@
+/* =========================================================
+   SUA MARCA AQUI · PÁGINA INICIAL
+   Hero, pacotes de serviços, popup institucional, sobre e contato.
+   Depende de: tokens.css, base.css, components.css
+========================================================= */
+
+/* ---------- HERO ---------- */
+.hero{
+  position:relative;
+  display:grid;
+  place-items:center;
+  min-height:calc(100svh - var(--header-height));
+  padding:4rem var(--page-gutter);
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 18% 20%, var(--sm-lilas-18), transparent 42%),
+    radial-gradient(circle at 85% 80%, var(--sm-laranja-18), transparent 40%),
+    var(--sm-hero);
+  text-align:center;
+}
+.hero__inner{ position:relative; z-index:1; max-width:760px; }
+.hero__logo{ width:min(360px, 80vw); height:auto; margin:0 auto 2.2rem; }
+.hero h1{ margin:0 0 1rem; color:var(--sm-roxo); font-size:clamp(2rem, 5vw, 3.6rem); line-height:1.08; }
+.hero__lead{ margin:0 auto 2rem; max-width:560px; color:var(--sm-muted); font-size:1.12rem; line-height:1.6; }
+.hero__actions{ display:flex; flex-wrap:wrap; gap:.8rem; justify-content:center; }
+
+/* linhas finas que atravessam o fundo, no mesmo traço do logo */
+.hero__linhas span{
+  position:absolute;
+  left:-10%;
+  width:120%;
+  height:2px;
+  border-radius:2px;
+  background:linear-gradient(90deg, transparent, var(--sm-lilas), var(--sm-laranja), transparent);
+  opacity:.28;
+  animation:linha-deriva 14s ease-in-out infinite alternate;
+}
+.hero__linhas span:nth-child(1){ top:22%; }
+.hero__linhas span:nth-child(2){ top:58%; animation-delay:-4s; opacity:.18; }
+.hero__linhas span:nth-child(3){ top:80%; animation-delay:-8s; opacity:.22; }
+@keyframes linha-deriva{ from{ transform:translateX(-6%) rotate(-2deg); } to{ transform:translateX(6%) rotate(2deg); } }
+
+/* ---------- BOTÕES ---------- */
+.btn-primary--lg{ padding:14px 28px; font-weight:700; letter-spacing:.08em; }
+.btn-ghost{
+  display:inline-block;
+  padding:13px 26px;
+  border:1.5px solid var(--sm-roxo);
+  border-radius:var(--radius-s);
+  background:transparent;
+  color:var(--sm-roxo);
+  font:inherit;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-decoration:none;
+  cursor:pointer;
+  transition:background var(--dur-base) ease, color var(--dur-base) ease;
+}
+.btn-ghost:hover{ background:var(--sm-roxo); color:var(--sm-white); }
+
+/* ---------- SEÇÕES ---------- */
+.secao-cabeca{ max-width:720px; margin:0 auto 3rem; text-align:center; }
+.secao-cabeca h2{ margin:0 0 .8rem; color:var(--sm-roxo); font-size:clamp(1.7rem, 3.4vw, 2.5rem); }
+.secao-cabeca p{ margin:0; color:var(--sm-muted); line-height:1.6; }
+
+/* ---------- PACOTES DE SERVIÇOS ---------- */
+.servicos{ padding:6rem var(--page-gutter); background:var(--sm-white); }
+.servicos__grade{ display:grid; grid-template-columns:minmax(0, 1.1fr) minmax(0, 2fr); gap:1.4rem; }
+.servicos__pacotes{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:1.4rem; }
+
+.card-servico{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:.7rem;
+  padding:1.8rem;
+  border:1px solid var(--sm-line);
+  border-radius:var(--radius-l);
+  background:var(--sm-paper);
+  color:var(--sm-roxo);
+  text-decoration:none;
+  transition:transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) ease, border-color var(--dur-base) ease;
+}
+.card-servico:hover,
+.card-servico:focus-visible{ transform:translateY(-4px); border-color:var(--sm-lilas); box-shadow:var(--shadow-card); }
+.card-servico h3{ margin:0; font-size:1.2rem; letter-spacing:.02em; }
+.card-servico p{ margin:0; color:var(--sm-muted); line-height:1.55; }
+.card-servico__numero{ color:var(--sm-lilas); font-size:2rem; font-weight:800; line-height:1; }
+.card-servico__tags{ display:flex; flex-wrap:wrap; gap:.4rem; margin:auto 0 0; padding:0; list-style:none; }
+.card-servico__tags li{ padding:.25rem .6rem; border-radius:999px; background:var(--sm-lilas-18); font-size:.75rem; font-weight:600; }
+.card-servico__cta{ color:var(--sm-laranja); font-size:.85rem; font-weight:700; letter-spacing:.06em; }
+
+/* card de destaque: a loja */
+.card-servico--loja{
+  justify-content:flex-end;
+  min-height:100%;
+  padding:2.4rem;
+  border:0;
+  background:
+    linear-gradient(160deg, rgba(32, 18, 48, .25), var(--sm-roxo-78)),
+    url("../img/produto.jpg") center / cover;
+  color:var(--sm-white);
+}
+.card-servico--loja h3{ font-size:1.6rem; }
+.card-servico--loja p{ color:rgba(255, 255, 255, .85); }
+.card-servico--loja .card-servico__tags li{ background:rgba(255, 255, 255, .16); }
+.card-servico--loja .card-servico__cta{ color:var(--sm-white); }
+.card-servico__tag{
+  align-self:flex-start;
+  margin-bottom:auto;
+  padding:.35rem .8rem;
+  border-radius:999px;
+  background:var(--sm-laranja);
+  color:var(--sm-white);
+  font-size:.72rem;
+  font-weight:700;
+  letter-spacing:.14em;
+}
+
+/* ---------- POPUP INSTITUCIONAL ---------- */
+.popup-servico{
+  margin:auto;
+  width:min(720px, calc(100% - 2rem));
+  max-height:calc(100svh - 2rem);
+  padding:0;
+  border:0;
+  border-radius:var(--radius-xl);
+  background:var(--sm-white);
+  color:var(--sm-roxo);
+  box-shadow:var(--shadow-deep);
+}
+.popup-servico::backdrop{ background:var(--sm-roxo-70); backdrop-filter:blur(3px); }
+.popup-servico[open]{ animation:popup-entra .45s var(--ease-reveal); }
+@keyframes popup-entra{ from{ opacity:0; transform:translateY(24px) scale(.97); } to{ opacity:1; transform:none; } }
+.popup-servico__painel{ position:relative; max-height:calc(100svh - 2rem); padding:3rem 2.4rem 2.4rem; overflow:auto; }
+.popup-servico__painel::before{
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:6px;
+  background:linear-gradient(90deg, var(--sm-lilas), var(--sm-laranja));
+}
+.popup-servico__fechar{
+  position:absolute;
+  top:1rem;
+  right:1rem;
+  padding:.45rem .8rem;
+  border:1px solid var(--sm-line);
+  border-radius:999px;
+  background:var(--sm-white);
+  color:var(--sm-roxo);
+  font:inherit;
+  font-size:.75rem;
+  font-weight:700;
+  letter-spacing:.1em;
+  cursor:pointer;
+}
+.popup-servico h2{ margin:0 0 .5rem; font-size:clamp(1.6rem, 3vw, 2.2rem); }
+.popup-servico h3{ margin:1.8rem 0 .8rem; font-size:1rem; letter-spacing:.06em; text-transform:uppercase; }
+.popup-servico p{ line-height:1.65; }
+.popup-servico__chamada{ color:var(--sm-laranja); font-weight:700; }
+.popup-servico__itens{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.6rem; margin:0; padding:0; list-style:none; }
+.popup-servico__itens li{ padding:.8rem 1rem; border-left:3px solid var(--sm-laranja); border-radius:var(--radius-s); background:var(--sm-paper); }
+.popup-servico__acoes{ display:flex; flex-wrap:wrap; gap:.8rem; margin-top:2rem; }
+
+/* ---------- SOBRE ---------- */
+.sobre{
+  display:grid;
+  grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr);
+  gap:3rem;
+  align-items:center;
+  padding:6rem var(--page-gutter);
+  background:var(--sm-paper);
+}
+.sobre h2{ margin:0 0 1rem; color:var(--sm-roxo); font-size:clamp(1.7rem, 3.4vw, 2.5rem); }
+.sobre p{ color:var(--sm-muted); line-height:1.7; }
+.sobre__numeros{ display:grid; gap:1rem; margin:0; padding:0; list-style:none; }
+.sobre__numeros li{ display:flex; align-items:baseline; gap:.8rem; padding:1.2rem 1.4rem; border-radius:var(--radius-m); background:var(--sm-white); box-shadow:var(--shadow-header); }
+.sobre__numeros strong{ color:var(--sm-laranja); font-size:2rem; }
+.sobre__numeros span{ color:var(--sm-muted); }
+
+/* ---------- CONTATO ---------- */
+.contato{ padding:6rem var(--page-gutter) 4rem; background:var(--sm-roxo); color:var(--sm-white); text-align:center; }
+.contato__caixa{ max-width:620px; margin:0 auto; }
+.contato h2{ margin:0 0 .8rem; font-size:clamp(1.8rem, 3.6vw, 2.6rem); }
+.contato p{ margin:0 0 2rem; color:rgba(255, 255, 255, .8); line-height:1.6; }
+.contato__marcas{ margin:3.5rem 0 0 !important; font-size:.9rem; }
+.contato__marcas a{ color:var(--sm-laranja); font-weight:700; text-decoration:none; }
+.contato__marcas a:hover{ text-decoration:underline; }
+
+/* ---------- RESPONSIVO ---------- */
+@media (max-width: 960px){
+  .servicos__grade{ grid-template-columns:1fr; }
+  .card-servico--loja{ min-height:340px; }
+  .sobre{ grid-template-columns:1fr; }
+}
+@media (max-width: 620px){
+  .servicos__pacotes{ grid-template-columns:1fr; }
+  .popup-servico__painel{ padding:3.2rem 1.4rem 1.6rem; }
+  .popup-servico__itens{ grid-template-columns:1fr; }
+}
+@media (prefers-reduced-motion: reduce){
+  .hero__linhas span, .popup-servico[open]{ animation:none; }
+  .card-servico{ transition:none; }
+}

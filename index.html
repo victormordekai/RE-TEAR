@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SUA MARCA AQUI | Serviços e Loja</title>
+  <meta name="description" content="SUA MARCA AQUI: pacotes de serviços e loja. Troque este texto pela descrição da sua empresa.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#201230">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="SUA MARCA AQUI">
+  <meta property="og:title" content="SUA MARCA AQUI | Serviços e Loja">
+  <meta property="og:description" content="Pacotes de serviços e loja da SUA MARCA AQUI.">
+  <meta property="og:image" content="img/og.png">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/index.css">
+  <link rel="stylesheet" href="css/hud-premium.css">
+</head>
+
+<body id="top" class="page-home">
+
+  <sm-header>
+    <a href="#servicos">SERVIÇOS</a>
+    <a href="loja.html">LOJA</a>
+    <a href="#sobre">SOBRE</a>
+    <a href="#contato">CONTATO</a>
+  </sm-header>
+
+  <main>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero">
+      <div class="hero__inner reveal">
+        <img class="hero__logo" src="img/logo-completo.svg" alt="SUA MARCA AQUI" width="360" height="72">
+        <h1>Seu título principal aqui.</h1>
+        <p class="hero__lead">Uma frase que explica, em poucas palavras, o que a <strong>SUA MARCA AQUI</strong> faz e para quem.</p>
+        <div class="hero__actions">
+          <a class="btn-primary btn-primary--lg" href="#servicos">VER SERVIÇOS</a>
+          <a class="btn-ghost" href="loja.html">IR PARA A LOJA</a>
+        </div>
+      </div>
+      <div class="hero__linhas" aria-hidden="true"><span></span><span></span><span></span></div>
+    </section>
+
+    <!-- ===== PACOTES DE SERVIÇOS ===== -->
+    <section class="servicos" id="servicos" aria-labelledby="servicos-titulo">
+      <header class="secao-cabeca reveal">
+        <span class="tag-section">PACOTES DE SERVIÇOS · SUA MARCA AQUI</span>
+        <h2 id="servicos-titulo" data-traco>Escolha o pacote certo para o seu momento.</h2>
+        <p>Cada pacote abre com os detalhes: o que está incluído, como funciona e como contratar.</p>
+      </header>
+
+      <div class="servicos__grade">
+        <!-- card de maior destaque: a loja -->
+        <a class="card-servico card-servico--loja reveal" href="loja.html">
+          <span class="card-servico__tag">DESTAQUE</span>
+          <h3>LOJA · SUA MARCA AQUI</h3>
+          <p>Catálogo com filtros, ficha de cada produto e pedido pelo WhatsApp.</p>
+          <ul class="card-servico__tags"><li>Catálogo</li><li>Carrinho</li><li>WhatsApp</li></ul>
+          <span class="card-servico__cta">Abrir a loja <b aria-hidden="true">→</b></span>
+        </a>
+        <!-- pacotes: gerados de js/servicos.js -->
+        <div class="servicos__pacotes" data-servicos></div>
+      </div>
+    </section>
+
+    <!-- ===== SOBRE ===== -->
+    <section class="sobre" id="sobre" aria-labelledby="sobre-titulo">
+      <div class="sobre__texto reveal">
+        <span class="tag-section">SOBRE A SUA MARCA AQUI</span>
+        <h2 id="sobre-titulo" data-traco="duplo">Quem somos</h2>
+        <p>Conte aqui a história da sua empresa: como começou, o que a move e o que a diferencia. Dois ou três parágrafos curtos bastam.</p>
+        <p>Use a segunda parte para mostrar como vocês trabalham e o que o cliente pode esperar.</p>
+      </div>
+      <ul class="sobre__numeros reveal">
+        <li><strong>00+</strong><span>anos de experiência</span></li>
+        <li><strong>00+</strong><span>clientes atendidos</span></li>
+        <li><strong>00</strong><span>pacotes de serviço</span></li>
+      </ul>
+    </section>
+
+    <!-- ===== CONTATO ===== -->
+    <section class="contato" id="contato" aria-labelledby="contato-titulo">
+      <div class="contato__caixa reveal">
+        <h2 id="contato-titulo">Vamos conversar?</h2>
+        <p>Fale com a SUA MARCA AQUI e receba uma proposta para o seu negócio.</p>
+        <a class="btn-primary btn-primary--lg" data-whatsapp="Olá! Vim pelo site e gostaria de falar com a SUA MARCA AQUI." href="#">FALAR PELO WHATSAPP</a>
+      </div>
+      <p class="contato__marcas">
+        Conheça também as marcas oficiais da empresa:
+        <a href="https://vmordekai.com/" target="_blank" rel="noopener noreferrer">VMORDEKAI ↗</a> e
+        <a href="https://textria.com.br/" target="_blank" rel="noopener noreferrer">TEXTRIA ↗</a>.
+      </p>
+    </section>
+
+  </main>
+
+  <!-- popup institucional dos pacotes (preenchido por js/index.js) -->
+  <dialog class="popup-servico" id="popup-servico" aria-labelledby="popup-servico-titulo">
+    <div class="popup-servico__painel">
+      <button type="button" class="popup-servico__fechar" data-fechar aria-label="Fechar">FECHAR ✕</button>
+      <div class="popup-servico__conteudo" data-conteudo></div>
+    </div>
+  </dialog>
+
+  <sm-footer></sm-footer>
+
+  <script type="module" src="js/index.js"></script>
+  <script type="module" src="js/modules/hud-premium.js"></script>
+</body>
+</html>

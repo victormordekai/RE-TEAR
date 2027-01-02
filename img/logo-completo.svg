@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 72" role="img" aria-label="SUA MARCA AQUI">
+  <title>SUA MARCA AQUI · logo genérico (símbolo + nome)</title>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2">
+    <rect x="10" y="10" width="52" height="52" rx="14" stroke="#5B2C8C"/>
+    <path d="M22 44c6-14 10-14 14 0s8 14 14 0" stroke="#EA7422"/>
+    <path d="M22 28h28" stroke="#5B2C8C"/>
+  </g>
+  <text x="80" y="44" font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="3" fill="#201230">SUA MARCA <tspan fill="#EA7422">AQUI</tspan></text>
+  <path d="M80 54h262" stroke="#5B2C8C" stroke-width="1.5" stroke-linecap="round" opacity=".35"/>
+</svg>

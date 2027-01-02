@@ -1,0 +1,19 @@
+{
+  "versao": "1.0",
+  "moeda": "BRL",
+  "imagem_padrao": "img/produto.jpg",
+  "produtos": [
+    {"ref": "SMA-LA-001", "nome": "PRODUTO 01", "categoria": "Linha A", "destaque": true,  "preco": 189.9},
+    {"ref": "SMA-LA-002", "nome": "PRODUTO 02", "categoria": "Linha A", "destaque": false, "preco": 129.9},
+    {"ref": "SMA-LA-003", "nome": "PRODUTO 03", "categoria": "Linha A", "destaque": false, "preco": 249.9},
+    {"ref": "SMA-LA-004", "nome": "PRODUTO 04", "categoria": "Linha A", "destaque": true,  "preco": 349.9},
+    {"ref": "SMA-LB-001", "nome": "PRODUTO 05", "categoria": "Linha B", "destaque": false, "preco": 89.9},
+    {"ref": "SMA-LB-002", "nome": "PRODUTO 06", "categoria": "Linha B", "destaque": true,  "preco": 159.9},
+    {"ref": "SMA-LB-003", "nome": "PRODUTO 07", "categoria": "Linha B", "destaque": false, "preco": 219.9},
+    {"ref": "SMA-LB-004", "nome": "PRODUTO 08", "categoria": "Linha B", "destaque": false, "preco": 139.9},
+    {"ref": "SMA-LC-001", "nome": "PRODUTO 09", "categoria": "Linha C", "destaque": false, "preco": 399.9},
+    {"ref": "SMA-LC-002", "nome": "PRODUTO 10", "categoria": "Linha C", "destaque": true,  "preco": 289.9},
+    {"ref": "SMA-SE-001", "nome": "PRODUTO 11", "categoria": "Sob encomenda", "destaque": false, "preco": null, "preco_texto": "Sob encomenda"},
+    {"ref": "SMA-SE-002", "nome": "PRODUTO 12", "categoria": "Sob encomenda", "destaque": false, "preco": null, "preco_texto": "Sob encomenda"}
+  ]
+}

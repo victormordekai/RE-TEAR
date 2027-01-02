@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LOJA · SUA MARCA AQUI</title>
+  <meta name="description" content="Loja da SUA MARCA AQUI: catálogo com filtros, ficha de cada produto e pedido pelo WhatsApp.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#201230">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="SUA MARCA AQUI">
+  <meta property="og:title" content="LOJA · SUA MARCA AQUI">
+  <meta property="og:description" content="Catálogo com filtros, ficha de cada produto e pedido pelo WhatsApp.">
+  <meta property="og:image" content="img/produto.jpg">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/loja.css">
+  <link rel="stylesheet" href="css/hud-premium.css">
+</head>
+
+<body id="top" class="page-shop">
+
+  <sm-header>
+    <a href="index.html">INÍCIO</a>
+    <a href="index.html#servicos">SERVIÇOS</a>
+    <a href="#catalogo">CATÁLOGO</a>
+    <a href="#destaques">DESTAQUES</a>
+    <a href="#como-comprar">COMO COMPRAR</a>
+  </sm-header>
+
+  <main>
+
+    <!-- ===== HERO ===== -->
+    <section class="shop-hero">
+      <span class="shop-hero__tag">LOJA · SUA MARCA AQUI</span>
+      <h1>Produtos da<br>SUA MARCA AQUI</h1>
+      <p>Seu slogan aqui: uma frase curta sobre o que a sua marca entrega.</p>
+      <div class="shop-hero__actions">
+        <a class="btn-primary btn-primary--lg" href="#catalogo">VER CATÁLOGO</a>
+        <a class="btn-ghost" href="#como-comprar">COMO COMPRAR</a>
+      </div>
+    </section>
+
+    <!-- ===== CATÁLOGO ===== -->
+    <section id="catalogo" class="shop-catalog" aria-labelledby="catalogo-titulo">
+      <header class="shop-catalog__head">
+        <div>
+          <span class="tag-section">CATÁLOGO</span>
+          <h2 id="catalogo-titulo" data-traco>Cada produto com referência própria.</h2>
+        </div>
+        <div class="shop-catalog__tools">
+          <div class="shop-tools__row">
+            <span class="shop-tools__label">Categoria</span>
+            <div class="shop-filters" data-filters role="group" aria-label="Filtrar por categoria"></div>
+          </div>
+          <div class="shop-tools__row">
+            <span class="shop-tools__label">Preço</span>
+            <div class="shop-filters" data-price-filters role="group" aria-label="Filtrar por faixa de preço"></div>
+          </div>
+          <div class="shop-tools__row">
+            <label class="shop-tools__label" for="shop-ordem">Ordem</label>
+            <select id="shop-ordem" class="shop-sort" data-sort>
+              <option value="catalogo">Catálogo</option>
+              <option value="menor">Menor preço</option>
+              <option value="maior">Maior preço</option>
+              <option value="nome">Nome (A–Z)</option>
+            </select>
+            <button type="button" class="shop-reset" data-reset hidden>Ver todos os produtos</button>
+            <span class="shop-count" data-count aria-live="polite"></span>
+          </div>
+        </div>
+      </header>
+
+      <div class="shop-grid" data-catalog></div>
+      <p class="shop-empty" data-empty hidden>Nenhum produto nesta combinação de filtros.</p>
+      <noscript><p class="shop-empty">Ative o JavaScript para ver o catálogo.</p></noscript>
+    </section>
+
+    <!-- ===== DESTAQUES ===== -->
+    <section id="destaques" class="featured-final">
+      <div class="featured-wrapper">
+        <div class="featured-content reveal left">
+          <span class="featured-tag">SUA MARCA AQUI · DESTAQUES</span>
+          <h2 data-traco="duplo">PRODUTOS<br>EM DESTAQUE</h2>
+          <p>Use este espaço para apresentar uma coleção, um lançamento ou as últimas unidades de um lote.</p>
+          <p>Os produtos marcados como <strong>destaque</strong> no catálogo giram na vitrine ao lado.</p>
+          <div class="featured-actions">
+            <a href="#catalogo" class="btn-primary btn-primary--lg">VER TODOS</a>
+          </div>
+        </div>
+        <div class="featured-image reveal right">
+          <div class="featured-carousel" data-rotator data-interval="4200" data-showcase></div>
+          <div class="featured-meta">
+            <h3>Coleção SUA MARCA AQUI</h3>
+            <span>Lançamentos • Destaques • Sob encomenda</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== COMO COMPRAR ===== -->
+    <section id="como-comprar" class="shop-steps" aria-labelledby="como-comprar-titulo">
+      <h2 id="como-comprar-titulo" class="sr-only">Como comprar</h2>
+      <ol>
+        <li class="reveal"><span>01</span><h3>Monte o carrinho</h3><p>Use o botão + nos cards ou na ficha do produto. Cada produto leva a própria referência (ex.: SMA-LA-001).</p></li>
+        <li class="reveal"><span>02</span><h3>Envie pelo WhatsApp</h3><p>O carrinho vira uma mensagem pronta com códigos, quantidades e valores.</p></li>
+        <li class="reveal"><span>03</span><h3>Combine a entrega</h3><p>A SUA MARCA AQUI confirma disponibilidade, prazo e forma de pagamento.</p></li>
+      </ol>
+    </section>
+
+  </main>
+
+  <sm-footer></sm-footer>
+
+  <script type="module" src="js/loja/shop.js"></script>
+  <script type="module" src="js/modules/hud-premium.js"></script>
+</body>
+</html>

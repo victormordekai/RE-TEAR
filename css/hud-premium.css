@@ -1,0 +1,160 @@
+/* =========================================================
+   SUA MARCA AQUI · HUD PREMIUM (metal líquido)
+   Esfera cromada que ondula e cresce até o carrossel de destaques.
+   Depende de: tokens.css · comportamento em js/modules/hud-premium.js
+========================================================= */
+
+.hud-premium{
+  position:fixed;
+  right:max(1.2rem, env(safe-area-inset-right, 0px));
+  bottom:max(1.2rem, env(safe-area-inset-bottom, 0px));
+  z-index:calc(var(--z-overlay) - 1);
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:.8rem;
+  transition:opacity .5s ease, transform .5s var(--ease-out);
+}
+.hud-premium.is-fora{ opacity:0; pointer-events:none; transform:translateY(20px) scale(.6); }
+.hud-premium__filtro{ position:absolute; width:0; height:0; }
+
+/* ---------- esfera de mercúrio ---------- */
+.hud-premium__orbe{
+  position:relative;
+  width:68px;
+  height:68px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:none;
+  cursor:pointer;
+  order:2;
+  transition:transform .4s var(--ease-out);
+}
+.hud-premium__orbe:hover,
+.hud-premium__orbe:focus-visible{ transform:scale(1.08); }
+.hud-premium__mercurio{
+  position:absolute;
+  inset:0;
+  filter:url(#hud-goo);
+}
+.hud-premium__mercurio i{
+  position:absolute;
+  inset:10%;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, .95), transparent 28%),
+    conic-gradient(from 210deg, #f4f1f8, #8e68c4, #2a1840, #c9c2d4, #ea7422, #f4f1f8);
+  box-shadow:inset -6px -8px 14px rgba(32, 18, 48, .55), inset 6px 6px 12px rgba(255, 255, 255, .5);
+  animation:mercurio-deriva 6s ease-in-out infinite;
+}
+.hud-premium__mercurio i:nth-child(2){ inset:26%; animation-duration:7.5s; animation-delay:-2s; }
+.hud-premium__mercurio i:nth-child(3){ inset:30%; animation-duration:9s; animation-delay:-4s; }
+@keyframes mercurio-deriva{
+  0%,100%{ transform:translate(0, 0) scale(1); border-radius:50%; }
+  25%{ transform:translate(14%, -10%) scale(.92); border-radius:46% 54% 50% 50%; }
+  50%{ transform:translate(-8%, 12%) scale(1.04); border-radius:54% 46% 52% 48%; }
+  75%{ transform:translate(-12%, -6%) scale(.96); border-radius:48% 52% 46% 54%; }
+}
+.hud-premium__brilho{
+  position:absolute;
+  inset:-6px;
+  border-radius:50%;
+  background:conic-gradient(from 0deg, transparent, rgba(234, 116, 34, .45), transparent 40%, rgba(142, 104, 196, .45), transparent 80%);
+  filter:blur(8px);
+  opacity:.7;
+  animation:brilho-gira 5s linear infinite;
+  z-index:-1;
+}
+@keyframes brilho-gira{ to{ transform:rotate(1turn); } }
+.hud-premium__rotulo{
+  position:absolute;
+  right:calc(100% + .6rem);
+  top:50%;
+  padding:.35rem .7rem;
+  border-radius:999px;
+  background:var(--sm-roxo);
+  color:var(--sm-white);
+  font-size:.68rem;
+  font-weight:700;
+  letter-spacing:.14em;
+  white-space:nowrap;
+  opacity:0;
+  transform:translate(6px, -50%);
+  transition:opacity .25s ease, transform .25s ease;
+  pointer-events:none;
+}
+.hud-premium__orbe:hover .hud-premium__rotulo,
+.hud-premium__orbe:focus-visible .hud-premium__rotulo{ opacity:1; transform:translate(0, -50%); }
+.hud-premium.is-aberto .hud-premium__rotulo{ display:none; }
+
+/* ---------- cartão (carrossel) ---------- */
+.hud-premium__cartao{
+  position:relative;
+  order:1;
+  width:min(330px, calc(100vw - 2.4rem));
+  padding:1.4rem 1.4rem 1rem;
+  border:1px solid rgba(255, 255, 255, .35);
+  border-radius:var(--radius-xl);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .04)),
+    linear-gradient(160deg, #3a2456, var(--sm-roxo) 60%, #120a1c);
+  color:var(--sm-white);
+  box-shadow:var(--shadow-deep), inset 0 1px 0 rgba(255, 255, 255, .35);
+  transform-origin:bottom right;
+  animation:cartao-cresce .55s var(--ease-reveal);
+}
+.hud-premium__cartao::before{       /* reflexo metálico que corre pela borda */
+  content:"";
+  position:absolute;
+  inset:-1px;
+  border-radius:inherit;
+  padding:1px;
+  background:linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, .8), transparent 45%, rgba(234, 116, 34, .7), transparent 70%);
+  background-size:250% 100%;
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  animation:reflexo-corre 6s linear infinite;
+  pointer-events:none;
+}
+@keyframes cartao-cresce{ from{ opacity:0; transform:scale(.25); border-radius:50%; } to{ opacity:1; transform:none; } }
+@keyframes reflexo-corre{ from{ background-position:200% 0; } to{ background-position:-50% 0; } }
+
+.hud-premium__fechar{
+  position:absolute;
+  top:.6rem;
+  right:.7rem;
+  width:30px;
+  height:30px;
+  border:0;
+  border-radius:50%;
+  background:rgba(255, 255, 255, .12);
+  color:var(--sm-white);
+  font-size:1.2rem;
+  line-height:1;
+  cursor:pointer;
+}
+.hud-premium__fechar:hover{ background:var(--sm-laranja); }
+
+.hud-premium__slide{ display:flex; flex-direction:column; gap:.45rem; color:inherit; text-decoration:none; }
+.hud-premium__slide.is-trocando{ animation:slide-entra .45s ease; }
+@keyframes slide-entra{ from{ opacity:.2; transform:translateY(6px); } to{ opacity:1; transform:none; } }
+.hud-premium__slide small{ color:var(--sm-laranja); font-size:.7rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }
+.hud-premium__slide strong{ padding-right:1.6rem; font-size:1.15rem; line-height:1.25; }
+.hud-premium__texto{ color:rgba(255, 255, 255, .8); font-size:.88rem; line-height:1.5; }
+.hud-premium__tags{ display:flex; flex-wrap:wrap; gap:.35rem; }
+.hud-premium__tags em{ padding:.2rem .55rem; border-radius:999px; background:rgba(255, 255, 255, .14); font-size:.7rem; font-style:normal; }
+.hud-premium__cta{ margin-top:.3rem; color:var(--sm-white); font-size:.8rem; font-weight:700; letter-spacing:.08em; }
+.hud-premium__slide:hover .hud-premium__cta{ color:var(--sm-laranja); }
+
+.hud-premium__pontos{ display:flex; gap:.4rem; margin-top:1rem; }
+.hud-premium__pontos button{ width:8px; height:8px; padding:0; border:0; border-radius:999px; background:rgba(255, 255, 255, .35); cursor:pointer; transition:width .3s ease, background .3s ease; }
+.hud-premium__pontos button[aria-current="true"]{ width:22px; background:var(--sm-laranja); }
+
+/* o carrinho da loja fica no canto; o HUD sobe para não cobrir o botão */
+.page-shop .hud-premium{ bottom:calc(max(1.2rem, env(safe-area-inset-bottom, 0px)) + 76px); }
+
+@media (prefers-reduced-motion: reduce){
+  .hud-premium__mercurio i, .hud-premium__brilho, .hud-premium__cartao, .hud-premium__cartao::before, .hud-premium__slide.is-trocando{ animation:none; }
+}

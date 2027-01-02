@@ -1,0 +1,305 @@
+/* =========================================================
+   SUA MARCA AQUI · COMPONENTES COMUNS
+   Navbar, footer, barra de marca, botão primário e contato.
+   Mesma disposição e animação em todas as páginas.
+   Depende de: tokens.css
+========================================================= */
+
+/* ---------- NAVBAR · <sm-header> ---------- */
+
+sm-header{ display:block; height:var(--header-height); }   /* reserva a altura do header fixo no fluxo */
+sm-header[overlay]{ height:0; }                             /* páginas cujo hero já compensa o header */
+sm-header:not(:defined) > *{ display:none; }   /* evita piscar os links antes do componente montar */
+
+.header{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:var(--header-height);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+  padding:0 1rem;
+  background:var(--sm-white);
+  box-shadow:var(--shadow-header);
+  font-family:var(--font-sans);
+  line-height:1.2;
+  z-index:var(--z-header);
+  transition:transform .38s var(--ease-out), box-shadow .38s ease;
+}
+/* V03 · fora do topo o navbar some ao descer e com a tela parada (ver site-header.js) */
+.header.is-hidden{ transform:translateY(-110%); box-shadow:none; }
+
+.logo-container{
+  display:flex;
+  align-items:center;
+  gap:.6rem;
+  color:inherit;
+  text-decoration:none;
+  transition:transform var(--dur-fast) ease;
+}
+.logo-container:hover,
+.logo-container:focus-visible{ transform:scale(1.06); }
+.logo-container img{ width:45px; height:auto; display:block; }
+
+.logo-text{
+  display:flex;
+  align-items:center;
+  font-family:var(--font-marca);
+  font-size:1.25rem;
+  line-height:1;
+  font-weight:400;
+  font-synthesis:none;   /* a fonte tem um só peso: nada de negrito sintético */
+  color:var(--sm-laranja);
+  user-select:none;
+}
+
+.nav-menu{ display:flex; align-items:center; gap:1rem; }
+.nav-menu ul{
+  display:flex;
+  align-items:center;
+  gap:1.2rem;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.nav-menu a{
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:6px;
+  color:var(--sm-laranja);
+  font-weight:600;
+  text-decoration:none;
+  transition:color var(--dur-fast) ease, transform var(--dur-fast) ease, background var(--dur-fast) ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.nav-menu a:hover,
+.nav-menu a:focus-visible,
+.nav-menu a[aria-current="page"]{
+  color:var(--sm-roxo);
+  transform:scale(1.06);
+  background:rgba(0, 0, 0, .04);
+  outline:none;
+}
+
+.menu-toggle{
+  display:none;
+  padding:6px;
+  border:0;
+  background:none;
+  color:var(--sm-roxo);
+  font-size:1.6rem;
+  line-height:1;
+  cursor:pointer;
+}
+
+@media (max-width:768px){
+  .menu-toggle{ display:block; }
+  .nav-menu{ display:none; }
+  .nav-menu.is-open{
+    display:flex;
+    position:fixed;
+    top:calc(var(--header-height) + 8px);
+    right:12px;
+    width:92%;
+    max-width:320px;
+    flex-direction:column;
+    padding:.9rem;
+    background:var(--sm-white);
+    border-radius:10px;
+    box-shadow:var(--shadow-panel);
+    z-index:var(--z-menu);
+    animation:sm-slide-in .22s ease-out;
+  }
+  .nav-menu.is-open ul{ width:100%; flex-direction:column; gap:.6rem; }
+  .nav-menu a{ display:block; padding:10px 12px; text-align:center; }
+}
+
+@keyframes sm-slide-in{
+  from{ transform:translateY(-8px); opacity:0; }
+  to{ transform:translateY(0); opacity:1; }
+}
+
+@media (max-width:420px){
+  .logo-text{ font-size:1.1rem; }
+}
+
+/* ---------- TRAÇO DE ESBOÇO · js/modules/traco.js ----------
+   Sublinhado à mão que se desenha e "ferve" de vez em quando. */
+.sm-traco{
+  position:absolute;
+  height:14px;
+  overflow:visible;
+  pointer-events:none;
+}
+.sm-traco path{
+  fill:none;
+  stroke:var(--sm-laranja);
+  stroke-width:1.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  opacity:.85;
+}
+.sm-traco path + path{ stroke-width:1.2; opacity:.55; }
+
+/* ---------- HUDs de navegação (navbar oculto) ----------
+   Círculo branco, borda e ícone no vermelho SUA MARCA AQUI. Sanduíche e SHOP (ecobag), canto superior direito. */
+
+.sm-hud-nav{
+  position:fixed;
+  top:calc((var(--header-height) - 48px) / 2);
+  right:max(1rem, env(safe-area-inset-right, 0px));
+  z-index:var(--z-header);
+  display:flex;
+  flex-direction:column;
+  gap:.6rem;
+  visibility:hidden;
+  pointer-events:none;
+  transition:visibility 0s linear .45s;
+}
+.sm-hud-nav.is-on{ visibility:visible; pointer-events:auto; transition-delay:0s; }
+
+/* 10 s sem interação: todos os HUDs a 60% (ver site-header.js) */
+html.sm-huds-ociosos .sm-hud-nav,
+html.sm-huds-ociosos .sm-siga-hud,
+html.sm-huds-ociosos .cart-fab{ opacity:.6; }
+.sm-hud-nav{ transition:opacity .6s ease, visibility 0s linear .45s; }
+.sm-hud-nav.is-on{ transition:opacity .6s ease, visibility 0s; }
+
+.sm-hud-btn{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:48px;
+  height:48px;
+  padding:0;
+  border:1.5px solid var(--sm-laranja);
+  border-radius:50%;
+  background:var(--sm-white);
+  color:var(--sm-laranja);
+  box-shadow:var(--shadow-header);
+  cursor:pointer;
+  text-decoration:none;
+  transition:transform .35s var(--ease-out), box-shadow .35s ease;
+}
+/* hover: amplia suave; cor vira vermelho na hora (sem transição de cor) */
+.sm-hud-btn:hover,
+.sm-hud-btn:focus-visible{ transform:scale(1.08); box-shadow:var(--shadow-panel); background:var(--sm-laranja); color:var(--sm-white); }
+.sm-hud-btn svg{ width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.sm-hud-btn--menu svg{ stroke-width:1.7; }
+.sm-hud-nav:not(.is-on) .sm-hud-btn--menu{ opacity:0; transition:opacity .2s ease; }
+
+.sm-hud-rotulo{
+  position:absolute;
+  right:calc(100% + .6rem);
+  top:50%;
+  padding:.45rem .8rem;
+  border:1.5px solid var(--sm-laranja);
+  border-radius:999px;
+  background:var(--sm-white);
+  color:var(--sm-laranja);
+  font:700 .72rem/1 var(--font-sans);
+  letter-spacing:.14em;
+  white-space:nowrap;
+  box-shadow:var(--shadow-header);
+  opacity:0;
+  transform:translate(10px, -50%);
+  pointer-events:none;
+  transition:opacity var(--dur-base) ease, transform var(--dur-base) var(--ease-out);
+}
+/* rótulo à direita (HUDs do lado esquerdo da tela) */
+.sm-hud-rotulo--direita{ right:auto; left:calc(100% + .6rem); transform:translate(-10px, -50%); }
+/* mesma entrada e saída para todos os HUDs */
+.sm-hud:hover .sm-hud-rotulo,
+.sm-hud:focus-visible .sm-hud-rotulo{ opacity:1; transform:translate(0, -50%); }
+
+.sm-hud-badge{
+  position:absolute;
+  top:-4px;
+  right:-4px;
+  min-width:20px;
+  height:20px;
+  padding:0 5px;
+  border-radius:999px;
+  border:1.5px solid var(--sm-white);
+  background:var(--sm-laranja);
+  color:var(--sm-white);
+  font:700 .68rem/17px var(--font-sans);
+  text-align:center;
+}
+
+@media (prefers-reduced-motion: reduce){
+  .header{ transition:none; }
+}
+
+/* ---------- FOOTER · <sm-footer> ---------- */
+
+.site-footer{
+  width:100%;
+  padding:2.4rem 1rem 2rem;
+  background:var(--sm-graphite);
+  color:var(--sm-white);
+  font-family:var(--font-sans);
+  line-height:1.5;
+  text-align:center;
+}
+.site-footer__links{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:.4rem 1.2rem;
+  margin:0 0 1.4rem;
+  padding:0;
+  list-style:none;
+}
+.site-footer__links a{
+  display:inline-block;
+  padding:4px 8px;
+  border-radius:6px;
+  color:rgba(255, 255, 255, .78);
+  font-size:.8rem;
+  font-weight:600;
+  letter-spacing:.08em;
+  text-decoration:none;
+  transition:color var(--dur-fast) ease, transform var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+.site-footer__links a:hover,
+.site-footer__links a:focus-visible,
+.site-footer__links a[aria-current="page"]{
+  color:var(--sm-white);
+  transform:scale(1.06);
+  background:rgba(255, 255, 255, .06);
+  outline:none;
+}
+.site-footer__copy{ margin:0; font-size:.95rem; }
+.site-footer__version{
+  display:inline-block;
+  margin-top:.9rem;
+  padding:.3rem .7rem;
+  border-left:3px solid var(--sm-laranja);
+  color:var(--sm-lilas);
+  font-size:.72rem;
+  font-weight:700;
+  letter-spacing:.14em;
+}
+
+/* ---------- BOTÃO PRIMÁRIO ---------- */
+
+.btn-primary{
+  padding:10px 20px;
+  border:none;
+  border-radius:var(--radius-s);
+  background-color:var(--sm-laranja);
+  color:var(--sm-white);
+  text-align:center;
+  text-decoration:none;
+  cursor:pointer;
+  transition:all var(--dur-base) ease;
+}
+.btn-primary:hover{
+  background-color:var(--sm-laranja-escuro);
+  transform:translateY(-2px);
+}
+
